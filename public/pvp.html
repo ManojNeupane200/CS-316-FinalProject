@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Elemental Arena - PvP
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+</head>
+
+<body>
+
+
+<header class="top-bar">
+
+    <button
+        id="menuButton"
+        class="small-button"
+    >
+        Main Menu
+    </button>
+
+
+    <button
+        id="logoutButton"
+        class="small-button danger-button"
+    >
+        Logout
+    </button>
+
+</header>
+
+
+<main class="battle-page">
+
+    <h1>
+        PvP Battle
+    </h1>
+
+
+    <p id="matchStatus">
+        Searching for opponent...
+    </p>
+
+
+    <div class="battle-arena">
+
+
+        <section class="fighter">
+
+            <h2 id="opponentName">
+                Waiting...
+            </h2>
+
+            <p id="opponentType">
+                -
+            </p>
+
+
+            <div class="hp-container">
+
+                <div
+                    id="opponentHpBar"
+                    class="hp-fill"
+                ></div>
+
+            </div>
+
+
+            <p id="opponentHpText">
+                -
+            </p>
+
+
+            <div
+                id="opponentCreature"
+                class="creature-display enemy-creature"
+            >
+                ❓
+            </div>
+
+        </section>
+
+
+        <section class="fighter">
+
+            <h2 id="playerName">
+                You
+            </h2>
+
+            <p id="playerType">
+                -
+            </p>
+
+
+            <div class="hp-container">
+
+                <div
+                    id="playerHpBar"
+                    class="hp-fill"
+                ></div>
+
+            </div>
+
+
+            <p id="playerHpText">
+                -
+            </p>
+
+
+            <div
+                id="playerCreature"
+                class="creature-display player-creature"
+            >
+                ❓
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <div
+        id="battleMessage"
+        class="battle-message"
+    >
+        Finding another player...
+    </div>
+
+
+    <div
+        id="pvpMoveButtons"
+        class="move-grid"
+    >
+
+        <button data-pvp-move="0">
+            Move 1
+        </button>
+
+        <button data-pvp-move="1">
+            Move 2
+        </button>
+
+        <button data-pvp-move="2">
+            Move 3
+        </button>
+
+        <button data-pvp-move="3">
+            Move 4
+        </button>
+
+    </div>
+
+
+    <button
+        id="forfeitButton"
+        class="danger-button"
+    >
+        Forfeit
+    </button>
+
+</main>
+
+
+<script src="pvp.js"></script>
+
+</body>
+
+</html>
