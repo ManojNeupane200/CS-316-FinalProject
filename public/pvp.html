@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="en">
 
 <head>
@@ -11,7 +12,7 @@
     >
 
     <title>
-        Elemental Arena - PvP
+        Elemental Arena - PvP Battle
     </title>
 
     <link
@@ -20,6 +21,7 @@
     >
 
 </head>
+
 
 <body>
 
@@ -46,6 +48,7 @@
 
 <main class="battle-page">
 
+
     <h1>
         PvP Battle
     </h1>
@@ -56,14 +59,55 @@
     </p>
 
 
+    <!-- TEAM STATUS -->
+
+    <div class="team-status-area">
+
+
+        <div>
+
+            <h3>
+                Your Team
+            </h3>
+
+            <div
+                id="playerTeamDisplay"
+                class="team-display"
+            ></div>
+
+        </div>
+
+
+        <div>
+
+            <h3>
+                Opponent Team
+            </h3>
+
+            <div
+                id="opponentTeamDisplay"
+                class="team-display"
+            ></div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- BATTLE ARENA -->
+
     <div class="battle-arena">
 
+
+        <!-- OPPONENT -->
 
         <section class="fighter">
 
             <h2 id="opponentName">
                 Waiting...
             </h2>
+
 
             <p id="opponentType">
                 -
@@ -95,11 +139,14 @@
         </section>
 
 
+        <!-- PLAYER -->
+
         <section class="fighter">
 
             <h2 id="playerName">
                 You
             </h2>
+
 
             <p id="playerType">
                 -
@@ -130,8 +177,11 @@
 
         </section>
 
+
     </div>
 
+
+    <!-- MESSAGE -->
 
     <div
         id="battleMessage"
@@ -139,6 +189,13 @@
     >
         Finding another player...
     </div>
+
+
+    <!-- MOVES -->
+
+    <h2>
+        Moves
+    </h2>
 
 
     <div
@@ -165,17 +222,56 @@
     </div>
 
 
-    <button
-        id="forfeitButton"
-        class="danger-button"
-    >
-        Forfeit
-    </button>
+    <!-- SWITCH -->
+
+    <h2>
+        Switch Monster
+    </h2>
+
+
+    <div
+        id="pvpSwitchButtons"
+        class="switch-grid"
+    ></div>
+
+
+    <!-- ITEMS -->
+
+    <h2>
+        Battle Items
+    </h2>
+
+
+    <div class="battle-tools">
+
+        <button id="pvpPotionButton">
+            🧪 Potion
+        </button>
+
+        <button id="pvpSpeedBoostButton">
+            ⚡ Speed Boost
+        </button>
+
+        <button
+            id="forfeitButton"
+            class="danger-button"
+        >
+            Forfeit
+        </button>
+
+    </div>
+
+
+    <p id="pvpInventoryText">
+        Potions: 0 | Speed Boosts: 0
+    </p>
+
 
 </main>
 
 
 <script src="pvp.js"></script>
+
 
 </body>
 
