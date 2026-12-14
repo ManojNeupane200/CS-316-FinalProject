@@ -289,3 +289,64 @@ legend {
         gap: 10px;
     }
 }
+
+.wide-card {
+    width: 850px;
+}
+
+.details-list p {
+    padding: 12px;
+    border-bottom: 1px solid #475569;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 12px;
+    border: 1px solid #475569;
+    text-align: left;
+}
+
+th {
+    background-color: #312e81;
+}
+
+.store-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(2, 1fr);
+    gap: 18px;
+}
+
+.store-item {
+    padding: 18px;
+
+    background-color:
+        rgba(30, 41, 59, 0.9);
+
+    border:
+        2px solid #475569;
+
+    border-radius: 12px;
+}
+
+.store-item:hover {
+    border-color: #a5b4fc;
+}
+
+h2 {
+    margin-top: 30px;
+}
+
+@media (
+    max-width: 650px
+) {
+    .store-grid {
+        grid-template-columns:
+            1fr;
+    }
+}
