@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="top-bar">
+        <button id="menuButton" class="small-button">
+            Main Menu
+        </button>
+
+        <button id="logoutButton" class="small-button danger-button">
+            Logout
+        </button>
+    </header>
+
+    <main class="page-card wide-card">
+
+        <h1>Store</h1>
+
+        <h2>
+            Balance:
+            <span id="currency"></span>
+            coins
+        </h2>
+
+        <div class="store-grid">
+
+            <div class="store-item">
+                <h3>Potion</h3>
+                <p>Restores HP during battle.</p>
+                <p>Price: 50 coins</p>
+                <button data-item="potion">
+                    Buy
+                </button>
+            </div>
+
+            <div class="store-item">
+                <h3>Speed Boost</h3>
+                <p>Raises speed for one battle.</p>
+                <p>Price: 75 coins</p>
+                <button data-item="speedBoost">
+                    Buy
+                </button>
+            </div>
+
+            <div class="store-item">
+                <h3>Emberfox</h3>
+                <p>Fire creature.</p>
+                <p>Price: 150 coins</p>
+                <button data-item="Emberfox">
+                    Buy
+                </button>
+            </div>
+
+            <div class="store-item">
+                <h3>Aquafin</h3>
+                <p>Water creature.</p>
+                <p>Price: 150 coins</p>
+                <button data-item="Aquafin">
+                    Buy
+                </button>
+            </div>
+
+            <div class="store-item">
+                <h3>Mossling</h3>
+                <p>Grass creature.</p>
+                <p>Price: 150 coins</p>
+                <button data-item="Mossling">
+                    Buy
+                </button>
+            </div>
+
+            <div class="store-item">
+                <h3>Dark Theme</h3>
+                <p>Unlocks a darker battle theme.</p>
+                <p>Price: 100 coins</p>
+                <button data-item="darkTheme">
+                    Buy
+                </button>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script src="store.js"></script>
+
+</body>
+
+</html>
