@@ -1096,7 +1096,72 @@ app.get(
         }
 
 
+        const validCreatures = [
+            "Emberfox",
+            "Aquafin",
+            "Mossling"
+        ];
+
+
+        let team =
+            Array.isArray(data.team)
+                ? data.team.filter(
+                    creature =>
+                        validCreatures.includes(
+                            creature
+                        )
+                )
+                : [];
+
+
+        /*
+            Starter must always be on team.
+        */
+
+        if (
+            !team.includes(
+                data.starter
+            )
+        ) {
+
+            team.unshift(
+                data.starter
+            );
+        }
+
+
+        /*
+            Maximum 3 monsters.
+        */
+
+        team =
+            team.slice(
+                0,
+                3
+            );
+
+
+        /*
+            Existing accounts may only have
+            one monster right now.
+
+            Fill remaining team slots using
+            copies of their starter.*/
+
+        while (
+            team.length < 3
+        ) {
+
+            team.push(
+                data.starter
+            );
+        }
+
+
         res.json({
+
+            team:
+                team,
 
             starter:
                 data.starter,
