@@ -20,41 +20,36 @@ body {
         );
 }
 
-button,
-input {
-    font-size: 18px;
-}
 
-.page-card {
-    width: 460px;
-    max-width: 92%;
-
-    margin: 70px auto;
-
-    padding: 35px;
-
-    background-color:
-        rgba(15, 23, 42, 0.95);
-
-    border:
-        2px solid #6366f1;
-
-    border-radius: 18px;
-
-    box-shadow:
-        0 15px 40px
-        rgba(0, 0, 0, 0.45);
-}
+/* --------------------------------
+   BASIC ELEMENTS
+-------------------------------- */
 
 h1 {
     text-align: center;
+
     margin-top: 0;
 }
 
-.subtitle {
-    text-align: center;
-    color: #cbd5e1;
+h2 {
+    margin-top: 30px;
 }
+
+p {
+    line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+    font-size: 18px;
+}
+
+
+/* --------------------------------
+   INPUTS
+-------------------------------- */
 
 label {
     display: block;
@@ -66,14 +61,18 @@ label {
 }
 
 input[type="text"],
-input[type="password"] {
+input[type="password"],
+select,
+textarea {
+
     width: 100%;
 
     padding: 12px;
 
     color: #f8fafc;
 
-    background-color: #1e293b;
+    background-color:
+        #1e293b;
 
     border:
         2px solid #475569;
@@ -81,20 +80,37 @@ input[type="password"] {
     border-radius: 8px;
 }
 
-input:focus {
+
+input:focus,
+select:focus,
+textarea:focus {
+
     outline: none;
 
-    border-color: #a5b4fc;
+    border-color:
+        #a5b4fc;
 
     box-shadow:
         0 0 0 3px
-        rgba(99, 102, 241, 0.3);
+        rgba(
+            99,
+            102,
+            241,
+            0.3
+        );
 }
 
+
+/* --------------------------------
+   BUTTONS
+-------------------------------- */
+
 button {
+
     width: 100%;
 
     padding: 13px;
+
     margin-top: 20px;
 
     color: white;
@@ -106,7 +122,8 @@ button {
             #7c3aed
         );
 
-    border: 2px solid transparent;
+    border:
+        2px solid transparent;
 
     border-radius: 9px;
 
@@ -120,30 +137,128 @@ button {
         border-color 0.2s;
 }
 
+
 button:hover {
+
     transform:
         translateY(-2px)
         scale(1.02);
 
-    filter: brightness(1.15);
+    filter:
+        brightness(1.15);
 
-    border-color: #c4b5fd;
+    border-color:
+        #c4b5fd;
 }
+
 
 button:active {
-    transform: scale(0.95);
 
-    filter: brightness(0.85);
+    transform:
+        scale(0.95);
 
-    border-color: white;
+    filter:
+        brightness(0.85);
+
+    border-color:
+        white;
 }
+
+
+button:disabled {
+
+    cursor:
+        not-allowed;
+
+    opacity:
+        0.45;
+
+    transform:
+        none;
+}
+
+
+/* --------------------------------
+   LOGIN / CREATE ACCOUNT
+-------------------------------- */
+
+.page-card {
+
+    width: 460px;
+
+    max-width: 92%;
+
+    margin:
+        70px auto;
+
+    padding: 35px;
+
+    background-color:
+        rgba(
+            15,
+            23,
+            42,
+            0.95
+        );
+
+    border:
+        2px solid #6366f1;
+
+    border-radius:
+        18px;
+
+    box-shadow:
+        0 15px 40px
+        rgba(
+            0,
+            0,
+            0,
+            0.45
+        );
+}
+
+
+.wide-card {
+
+    width: 850px;
+}
+
+
+.subtitle {
+
+    text-align: center;
+
+    color:
+        #cbd5e1;
+}
+
 
 .secondary-button {
-    background: #334155;
+
+    background:
+        #334155;
 }
 
+
+.danger-button {
+
+    background:
+        linear-gradient(
+            135deg,
+            #dc2626,
+            #991b1b
+        );
+}
+
+
+/* --------------------------------
+   REMEMBER USERNAME
+-------------------------------- */
+
 .remember-row {
+
     display: flex;
+
     align-items: center;
 
     gap: 10px;
@@ -151,16 +266,27 @@ button:active {
     margin-top: 16px;
 }
 
+
 .remember-row input {
+
     width: auto;
 }
 
+
 .remember-row label {
+
     margin: 0;
+
     font-weight: normal;
 }
 
+
+/* --------------------------------
+   STARTER SELECTION
+-------------------------------- */
+
 fieldset {
+
     margin-top: 25px;
 
     padding: 20px;
@@ -171,13 +297,18 @@ fieldset {
     border-radius: 10px;
 }
 
+
 legend {
-    padding: 0 8px;
+
+    padding:
+        0 8px;
 
     font-weight: bold;
 }
 
+
 .starter-option {
+
     display: flex;
 
     align-items: center;
@@ -191,177 +322,254 @@ legend {
     border:
         2px solid #475569;
 
-    border-radius: 10px;
+    border-radius:
+        10px;
 
     cursor: pointer;
 }
 
+
 .starter-option:hover {
-    border-color: #a5b4fc;
+
+    border-color:
+        #a5b4fc;
 
     background-color:
-        rgba(99, 102, 241, 0.15);
+        rgba(
+            99,
+            102,
+            241,
+            0.15
+        );
 }
 
+
 .starter-option input {
+
     width: auto;
 }
 
+
 .starter-option span {
+
     margin-left: auto;
 
-    color: #cbd5e1;
+    color:
+        #cbd5e1;
 }
 
+
+/* --------------------------------
+   UNIVERSAL TOP BAR
+-------------------------------- */
+
 .top-bar {
+
     width: 100%;
 
     display: flex;
 
-    justify-content: space-between;
+    justify-content:
+        space-between;
 
-    padding: 16px 25px;
+    align-items: center;
+
+    padding:
+        16px 25px;
 
     background-color:
-        rgba(15, 23, 42, 0.95);
+        rgba(
+            15,
+            23,
+            42,
+            0.95
+        );
 
     border-bottom:
         2px solid #475569;
 }
 
+
 .small-button {
+
     width: auto;
 
     margin: 0;
 
-    padding: 10px 18px;
+    padding:
+        10px 18px;
 }
 
-.danger-button {
-    background:
-        linear-gradient(
-            135deg,
-            #dc2626,
-            #991b1b
-        );
-}
+
+/* --------------------------------
+   MAIN MENU
+-------------------------------- */
 
 .menu-container {
+
     width: 900px;
+
     max-width: 92%;
 
-    margin: 60px auto;
+    margin:
+        60px auto;
 
     text-align: center;
 }
 
-#welcomeText {
-    color: #cbd5e1;
 
-    margin-bottom: 30px;
+#welcomeText {
+
+    color:
+        #cbd5e1;
+
+    margin-bottom:
+        30px;
 }
 
+
 .menu-grid {
+
     display: grid;
 
     grid-template-columns:
-        repeat(2, 1fr);
+        repeat(
+            2,
+            1fr
+        );
 
     gap: 20px;
 }
 
+
 .menu-grid button {
-    min-height: 90px;
 
-    font-size: 21px;
+    min-height:
+        90px;
+
+    font-size:
+        21px;
 }
 
-@media (
-    max-width: 650px
-) {
 
-    .menu-grid {
-        grid-template-columns:
-            1fr;
-    }
-
-    .top-bar {
-        gap: 10px;
-    }
-}
-
-.wide-card {
-    width: 850px;
-}
+/* --------------------------------
+   ACCOUNT DETAILS
+-------------------------------- */
 
 .details-list p {
+
     padding: 12px;
-    border-bottom: 1px solid #475569;
+
+    border-bottom:
+        1px solid #475569;
 }
 
+
+/* --------------------------------
+   TABLE / LEADERBOARD
+-------------------------------- */
+
 table {
+
     width: 100%;
-    border-collapse: collapse;
+
+    border-collapse:
+        collapse;
 }
+
 
 th,
 td {
+
     padding: 12px;
-    border: 1px solid #475569;
-    text-align: left;
+
+    border:
+        1px solid #475569;
+
+    text-align:
+        left;
 }
+
 
 th {
-    background-color: #312e81;
+
+    background-color:
+        #312e81;
 }
 
+
+/* --------------------------------
+   STORE
+-------------------------------- */
+
 .store-grid {
+
     display: grid;
+
     grid-template-columns:
-        repeat(2, 1fr);
+        repeat(
+            2,
+            1fr
+        );
+
     gap: 18px;
 }
 
+
 .store-item {
+
     padding: 18px;
 
     background-color:
-        rgba(30, 41, 59, 0.9);
+        rgba(
+            30,
+            41,
+            59,
+            0.9
+        );
 
     border:
         2px solid #475569;
 
-    border-radius: 12px;
+    border-radius:
+        12px;
 }
+
 
 .store-item:hover {
-    border-color: #a5b4fc;
+
+    border-color:
+        #a5b4fc;
 }
 
-h2 {
-    margin-top: 30px;
-}
 
-@media (
-    max-width: 650px
-) {
-    .store-grid {
-        grid-template-columns:
-            1fr;
-    }
-}
+/* --------------------------------
+   COMPUTER / PVP BATTLE
+-------------------------------- */
 
 .battle-page {
+
     width: 1000px;
+
     max-width: 95%;
-    margin: 35px auto;
-    text-align: center;
+
+    margin:
+        35px auto;
+
+    text-align:
+        center;
 }
 
+
 .battle-arena {
+
     display: grid;
+
     grid-template-columns:
-        repeat(2, 1fr);
+        repeat(
+            2,
+            1fr
+        );
 
     gap: 35px;
 
@@ -377,47 +585,78 @@ h2 {
     border:
         3px solid #94a3b8;
 
-    border-radius: 20px;
+    border-radius:
+        20px;
 }
 
+
 .fighter {
+
     padding: 20px;
 
     background-color:
-        rgba(15, 23, 42, 0.8);
+        rgba(
+            15,
+            23,
+            42,
+            0.8
+        );
 
-    border-radius: 15px;
+    border-radius:
+        15px;
 }
+
 
 .creature-display {
+
     display: flex;
 
-    justify-content: center;
-    align-items: center;
+    justify-content:
+        center;
 
-    height: 180px;
+    align-items:
+        center;
 
-    font-size: 110px;
+    height:
+        180px;
 
-    user-select: none;
+    font-size:
+        110px;
+
+    user-select:
+        none;
 }
 
+
+/* --------------------------------
+   HP BARS
+-------------------------------- */
+
 .hp-container {
+
     width: 100%;
-    height: 25px;
 
-    overflow: hidden;
+    height:
+        25px;
 
-    background-color: #450a0a;
+    overflow:
+        hidden;
+
+    background-color:
+        #450a0a;
 
     border:
         2px solid #e2e8f0;
 
-    border-radius: 12px;
+    border-radius:
+        12px;
 }
 
+
 .hp-fill {
+
     width: 100%;
+
     height: 100%;
 
     background:
@@ -428,82 +667,135 @@ h2 {
         );
 
     transition:
-        width 0.8s ease;
+        width
+        0.8s ease;
 }
 
-.battle-message {
-    min-height: 65px;
 
-    margin: 25px 0;
+/* --------------------------------
+   BATTLE MESSAGE
+-------------------------------- */
+
+.battle-message {
+
+    min-height:
+        65px;
+
+    margin:
+        25px 0;
 
     padding: 18px;
 
     background-color:
-        rgba(15, 23, 42, 0.9);
+        rgba(
+            15,
+            23,
+            42,
+            0.9
+        );
 
     border:
         2px solid #6366f1;
 
-    border-radius: 12px;
+    border-radius:
+        12px;
 
-    font-weight: bold;
+    font-weight:
+        bold;
 }
+
+
+/* --------------------------------
+   BATTLE BUTTONS
+-------------------------------- */
 
 .move-grid {
+
     display: grid;
 
     grid-template-columns:
-        repeat(2, 1fr);
+        repeat(
+            2,
+            1fr
+        );
 
     gap: 15px;
 }
+
 
 .battle-tools {
+
     display: grid;
 
     grid-template-columns:
-        repeat(3, 1fr);
+        repeat(
+            3,
+            1fr
+        );
 
     gap: 15px;
 }
 
-button:disabled {
-    cursor: not-allowed;
 
-    opacity: 0.45;
+/* --------------------------------
+   PVP STATUS
+-------------------------------- */
+
+#matchStatus {
+
+    text-align:
+        center;
+
+    padding: 10px;
+
+    margin-bottom:
+        20px;
+
+    background-color:
+        rgba(
+            15,
+            23,
+            42,
+            0.8
+        );
+
+    border:
+        1px solid #6366f1;
+
+    border-radius:
+        8px;
 }
 
 
-/* ANIMATION 1:
-   attacking creature moves */
+/* --------------------------------
+   ANIMATION 1
+   PLAYER ATTACK
+-------------------------------- */
 
 @keyframes attackMove {
 
     0% {
+
         transform:
             translateX(0)
             scale(1);
     }
 
     50% {
+
         transform:
             translateX(70px)
             scale(1.08);
     }
 
     100% {
+
         transform:
             translateX(0)
             scale(1);
     }
 }
 
-.enemy-creature.attack-animation {
-
-    animation:
-        enemyAttackMove
-        0.5s ease;
-}
 
 .player-creature.attack-animation {
 
@@ -513,21 +805,28 @@ button:disabled {
 }
 
 
+/* --------------------------------
+   ENEMY ATTACK
+-------------------------------- */
+
 @keyframes enemyAttackMove {
 
     0% {
+
         transform:
             translateX(0)
             scale(1);
     }
 
     50% {
+
         transform:
             translateX(-70px)
             scale(1.08);
     }
 
     100% {
+
         transform:
             translateX(0)
             scale(1);
@@ -535,8 +834,18 @@ button:disabled {
 }
 
 
-/* ANIMATION 2:
-   creature shakes after damage */
+.enemy-creature.attack-animation {
+
+    animation:
+        enemyAttackMove
+        0.5s ease;
+}
+
+
+/* --------------------------------
+   ANIMATION 2
+   DAMAGE SHAKE
+-------------------------------- */
 
 @keyframes damageShake {
 
@@ -566,21 +875,24 @@ button:disabled {
     }
 }
 
+
 .damage-animation {
 
     animation:
         damageShake
         0.4s ease;
-
 }
 
 
-/* ANIMATION 3:
-   fainted creature disappears */
+/* --------------------------------
+   ANIMATION 3
+   FAINT
+-------------------------------- */
 
 @keyframes faintCreature {
 
     from {
+
         opacity: 1;
 
         transform:
@@ -589,6 +901,7 @@ button:disabled {
     }
 
     to {
+
         opacity: 0;
 
         transform:
@@ -597,15 +910,19 @@ button:disabled {
     }
 }
 
+
 .faint-animation {
 
     animation:
         faintCreature
-        1s ease forwards;
+        1s ease
+        forwards;
 }
 
 
-/* Purchased dark theme */
+/* --------------------------------
+   DARK THEME
+-------------------------------- */
 
 .dark-theme {
 
@@ -619,18 +936,59 @@ button:disabled {
 }
 
 
+/* --------------------------------
+   RESPONSIVE
+-------------------------------- */
+
 @media (
     max-width: 700px
 ) {
 
-    .battle-arena {
+    .menu-grid {
+
         grid-template-columns:
             1fr;
     }
 
-    .move-grid,
-    .battle-tools {
+
+    .store-grid {
+
         grid-template-columns:
             1fr;
+    }
+
+
+    .battle-arena {
+
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .move-grid {
+
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .battle-tools {
+
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .top-bar {
+
+        gap: 10px;
+    }
+
+
+    .page-card {
+
+        width: 94%;
+
+        padding: 25px;
     }
 }
