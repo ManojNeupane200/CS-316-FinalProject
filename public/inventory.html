@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="top-bar">
+        <button id="menuButton" class="small-button">
+            Main Menu
+        </button>
+
+        <button id="logoutButton" class="small-button danger-button">
+            Logout
+        </button>
+    </header>
+
+    <main class="page-card wide-card">
+
+        <h1>Inventory</h1>
+
+        <h2>Creatures</h2>
+        <div id="creatureList"></div>
+
+        <h2>Items</h2>
+        <p>
+            Potions:
+            <span id="potionCount"></span>
+        </p>
+
+        <p>
+            Speed Boosts:
+            <span id="speedBoostCount"></span>
+        </p>
+
+        <h2>Themes</h2>
+        <div id="themeList"></div>
+
+    </main>
+
+    <script src="inventory.js"></script>
+
+</body>
+
+</html>
