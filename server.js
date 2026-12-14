@@ -21,7 +21,7 @@ const publicFolder =
 
 
 
-// Middleware
+// MIDDLEWARE
 
 
 app.use(express.json());
@@ -34,18 +34,15 @@ app.use(
 
 app.use(
     session({
-        secret:
-            "elemental-arena-session-secret",
-
+        secret: "elemental-arena-session-secret",
         resave: false,
-
         saveUninitialized: false
     })
 );
 
 
 
-// Make sure storage exists
+// CREATE STORAGE IF NEEDED
 
 
 if (!fs.existsSync(accountsFile)) {
@@ -56,12 +53,14 @@ if (!fs.existsSync(accountsFile)) {
     );
 }
 
+
 if (!fs.existsSync(accountDataFolder)) {
 
     fs.mkdirSync(
         accountDataFolder
     );
 }
+
 
 if (!fs.existsSync(pvpDataFolder)) {
 
@@ -72,7 +71,7 @@ if (!fs.existsSync(pvpDataFolder)) {
 
 
 
-// Helper functions
+// ACCOUNT HELPERS
 
 
 function readAccounts() {
@@ -225,8 +224,7 @@ function requireLogin(
             .status(401)
             .json({
                 success: false,
-                message:
-                    "You must log in first."
+                message: "You must log in first."
             });
     }
 
@@ -335,7 +333,7 @@ app.post(
             `account-data/${newId}.json`;
 
 
-        const newAccount = {
+        accounts.push({
 
             accountId: newId,
 
@@ -343,14 +341,9 @@ app.post(
 
             password: password,
 
-            accountFile:
-                accountFile
-        };
+            accountFile: accountFile
+        });
 
-
-        accounts.push(
-            newAccount
-        );
 
         saveAccounts(
             accounts
@@ -360,9 +353,7 @@ app.post(
         const starterType = {
 
             Emberfox: "Fire",
-
             Aquafin: "Water",
-
             Mossling: "Grass"
         };
 
@@ -501,7 +492,7 @@ app.post(
 
 
 
-// SESSION CHECK
+// SESSION
 
 
 app.get(
@@ -531,7 +522,7 @@ app.get(
 
 
 
-// CURRENT ACCOUNT DATA
+// CURRENT ACCOUNT
 
 
 app.get(
@@ -589,12 +580,8 @@ app.get(
         }
 
 
-        const accounts =
-            readAccounts();
-
-
         const ranking =
-            accounts
+            readAccounts()
                 .map(account => {
 
                     const accountData =
@@ -663,12 +650,8 @@ app.get(
     requireLogin,
     (req, res) => {
 
-        const accounts =
-            readAccounts();
-
-
         const leaderboard =
-            accounts
+            readAccounts()
                 .map(account => {
 
                     const data =
@@ -825,7 +808,7 @@ app.post(
 
 
 
-// STORE DATA
+// STORE
 
 
 app.get(
@@ -870,7 +853,7 @@ app.get(
 
 
 
-// BUY ITEM
+// BUY STORE ITEM
 
 
 app.post(
@@ -1070,7 +1053,7 @@ app.post(
 
 
 
-// COMPUTER BATTLE START DATA
+// COMPUTER BATTLE START
 
 
 app.get(
@@ -1114,10 +1097,6 @@ app.get(
                 : [];
 
 
-        /*
-            Starter must always be on team.
-        */
-
         if (
             !team.includes(
                 data.starter
@@ -1130,23 +1109,12 @@ app.get(
         }
 
 
-        /*
-            Maximum 3 monsters.
-        */
-
         team =
             team.slice(
                 0,
                 3
             );
 
-
-        /*
-            Existing accounts may only have
-            one monster right now.
-
-            Fill remaining team slots using
-            copies of their starter.*/
 
         while (
             team.length < 3
@@ -1225,13 +1193,16 @@ app.post(
         let reward = 0;
 
 
-        if (result === "win") {
+        if (
+            result === "win"
+        ) {
 
             data.wins += 1;
 
             reward = 50;
 
-            data.currency += reward;
+            data.currency +=
+                reward;
 
         } else {
 
@@ -1277,7 +1248,7 @@ app.post(
 
 
 
-// COMPUTER BATTLE ITEM
+// COMPUTER BATTLE USE ITEM
 
 
 app.post(
@@ -1368,40 +1339,50 @@ app.post(
 );
 
 
-// ============================================================
-// PVP BATTLE SYSTEM
-// ============================================================
 
-const pvpCreatures = {
+// PVP CREATURE DATA
+
+
+const pvpCreatureTemplates = {
 
     Emberfox: {
 
         type: "Fire",
+
+        icon: "🔥",
 
         maxHp: 100,
 
         speed: 80,
 
         moves: [
+
             {
                 name: "Flame Burst",
                 type: "Fire",
-                power: 25
+                power: 25,
+                maxPP: 5
             },
+
             {
                 name: "Fire Claw",
                 type: "Fire",
-                power: 20
+                power: 20,
+                maxPP: 8
             },
+
             {
                 name: "Quick Strike",
                 type: "Normal",
-                power: 15
+                power: 15,
+                maxPP: 10
             },
+
             {
                 name: "Heat Wave",
                 type: "Fire",
-                power: 30
+                power: 30,
+                maxPP: 4
             }
         ]
     },
@@ -1411,30 +1392,40 @@ const pvpCreatures = {
 
         type: "Water",
 
+        icon: "💧",
+
         maxHp: 110,
 
         speed: 65,
 
         moves: [
+
             {
                 name: "Water Blast",
                 type: "Water",
-                power: 25
+                power: 25,
+                maxPP: 5
             },
+
             {
                 name: "Aqua Tail",
                 type: "Water",
-                power: 20
+                power: 20,
+                maxPP: 8
             },
+
             {
                 name: "Quick Strike",
                 type: "Normal",
-                power: 15
+                power: 15,
+                maxPP: 10
             },
+
             {
                 name: "Tidal Wave",
                 type: "Water",
-                power: 30
+                power: 30,
+                maxPP: 4
             }
         ]
     },
@@ -1444,34 +1435,214 @@ const pvpCreatures = {
 
         type: "Grass",
 
+        icon: "🌿",
+
         maxHp: 120,
 
         speed: 55,
 
         moves: [
+
             {
                 name: "Leaf Slash",
                 type: "Grass",
-                power: 25
+                power: 25,
+                maxPP: 5
             },
+
             {
                 name: "Vine Whip",
                 type: "Grass",
-                power: 20
+                power: 20,
+                maxPP: 8
             },
+
             {
                 name: "Quick Strike",
                 type: "Normal",
-                power: 15
+                power: 15,
+                maxPP: 10
             },
+
             {
                 name: "Nature Burst",
                 type: "Grass",
-                power: 30
+                power: 30,
+                maxPP: 4
             }
         ]
     }
 };
+
+
+
+// PVP HELPERS
+
+
+function createPvpMonster(name) {
+
+    const template =
+        pvpCreatureTemplates[
+            name
+        ];
+
+
+    if (!template) {
+        return null;
+    }
+
+
+    return {
+
+        name:
+            name,
+
+        type:
+            template.type,
+
+        icon:
+            template.icon,
+
+        maxHp:
+            template.maxHp,
+
+        hp:
+            template.maxHp,
+
+        speed:
+            template.speed,
+
+        fainted:
+            false,
+
+        moves:
+            template.moves.map(
+                move => ({
+
+                    name:
+                        move.name,
+
+                    type:
+                        move.type,
+
+                    power:
+                        move.power,
+
+                    maxPP:
+                        move.maxPP,
+
+                    pp:
+                        move.maxPP
+                })
+            )
+    };
+}
+
+
+function buildPvpTeam(data) {
+
+    const validCreatures = [
+        "Emberfox",
+        "Aquafin",
+        "Mossling"
+    ];
+
+
+    const names = [
+        data.starter
+    ];
+
+
+    if (
+        Array.isArray(
+            data.ownedCreatures
+        )
+    ) {
+
+        data.ownedCreatures.forEach(
+            name => {
+
+                if (
+                    validCreatures.includes(name) &&
+                    !names.includes(name) &&
+                    names.length < 3
+                ) {
+
+                    names.push(name);
+                }
+            }
+        );
+    }
+
+
+    while (
+        names.length < 3
+    ) {
+
+        names.push(
+            data.starter
+        );
+    }
+
+
+    return names
+        .slice(0, 3)
+        .map(
+            name =>
+                createPvpMonster(name)
+        );
+}
+
+
+function createPvpPlayer(accountId) {
+
+    const data =
+        getAccountData(
+            accountId
+        );
+
+
+    if (!data) {
+        return null;
+    }
+
+
+    return {
+
+        accountId:
+            accountId,
+
+        username:
+            data.username,
+
+        team:
+            buildPvpTeam(data),
+
+        activeIndex:
+            0,
+
+        action:
+            null,
+
+        needsSwitch:
+            false,
+
+        speedBoosted:
+            false,
+
+        inventory: {
+
+            potion:
+                data.inventory?.potion || 0,
+
+            speedBoost:
+                data.inventory?.speedBoost || 0
+        },
+
+        lastSeen:
+            Date.now()
+    };
+}
 
 
 function getPvpMatchPath(matchId) {
@@ -1486,7 +1657,9 @@ function getPvpMatchPath(matchId) {
 function loadPvpMatch(matchId) {
 
     const filePath =
-        getPvpMatchPath(matchId);
+        getPvpMatchPath(
+            matchId
+        );
 
 
     if (!fs.existsSync(filePath)) {
@@ -1504,6 +1677,11 @@ function loadPvpMatch(matchId) {
         );
 
     } catch (error) {
+
+        console.error(
+            "Could not load PvP match:",
+            error
+        );
 
         return null;
     }
@@ -1529,6 +1707,11 @@ function savePvpMatch(match) {
         return true;
 
     } catch (error) {
+
+        console.error(
+            "Could not save PvP match:",
+            error
+        );
 
         return false;
     }
@@ -1579,6 +1762,23 @@ function getAllPvpMatches() {
 }
 
 
+function getPvpActiveMonster(player) {
+
+    return player.team[
+        player.activeIndex
+    ];
+}
+
+
+function pvpTeamHasLivingMonster(player) {
+
+    return player.team.some(
+        monster =>
+            monster.hp > 0
+    );
+}
+
+
 function pvpTypeMultiplier(
     moveType,
     defenderType
@@ -1591,12 +1791,14 @@ function pvpTypeMultiplier(
         return 2;
     }
 
+
     if (
         moveType === "Grass" &&
         defenderType === "Water"
     ) {
         return 2;
     }
+
 
     if (
         moveType === "Water" &&
@@ -1605,12 +1807,14 @@ function pvpTypeMultiplier(
         return 2;
     }
 
+
     if (
         moveType === "Grass" &&
         defenderType === "Fire"
     ) {
         return 0.5;
     }
+
 
     if (
         moveType === "Water" &&
@@ -1619,6 +1823,7 @@ function pvpTypeMultiplier(
         return 0.5;
     }
 
+
     if (
         moveType === "Fire" &&
         defenderType === "Water"
@@ -1626,54 +1831,8 @@ function pvpTypeMultiplier(
         return 0.5;
     }
 
+
     return 1;
-}
-
-
-function createPvpPlayer(
-    accountId
-) {
-
-    const data =
-        getAccountData(
-            accountId
-        );
-
-
-    if (!data) {
-        return null;
-    }
-
-
-    const creature =
-        pvpCreatures[
-            data.starter
-        ];
-
-
-    return {
-
-        accountId:
-            accountId,
-
-        username:
-            data.username,
-
-        creature:
-            data.starter,
-
-        hp:
-            creature.maxHp,
-
-        maxHp:
-            creature.maxHp,
-
-        action:
-            null,
-
-        lastSeen:
-            Date.now()
-    };
 }
 
 
@@ -1693,13 +1852,17 @@ function updatePvpAccountResult(
     }
 
 
-    if (result === "win") {
+    if (
+        result === "win"
+    ) {
 
         data.wins += 1;
 
         data.currency += 50;
 
-    } else {
+    } else if (
+        result === "loss"
+    ) {
 
         data.losses += 1;
     }
@@ -1707,6 +1870,45 @@ function updatePvpAccountResult(
 
     return saveAccountData(
         accountId,
+        data
+    );
+}
+
+
+function consumePvpItem(
+    player,
+    item
+) {
+
+    const data =
+        getAccountData(
+            player.accountId
+        );
+
+
+    if (!data) {
+        return false;
+    }
+
+
+    if (
+        !data.inventory[item] ||
+        data.inventory[item] <= 0
+    ) {
+
+        return false;
+    }
+
+
+    data.inventory[item] -= 1;
+
+
+    player.inventory[item] =
+        data.inventory[item];
+
+
+    return saveAccountData(
+        player.accountId,
         data
     );
 }
@@ -1773,20 +1975,20 @@ function checkPvpDisconnect(match) {
     const now =
         Date.now();
 
-    const limit =
+    const disconnectLimit =
         10000;
 
 
     const player1Disconnected =
         now -
         match.player1.lastSeen >
-        limit;
+        disconnectLimit;
 
 
     const player2Disconnected =
         now -
         match.player2.lastSeen >
-        limit;
+        disconnectLimit;
 
 
     if (
@@ -1811,22 +2013,116 @@ function checkPvpDisconnect(match) {
 }
 
 
-function resolvePvpAttack(
-    attacker,
-    defender,
-    move
+function checkPvpFaint(
+    match,
+    player
 ) {
 
-    const defenderCreature =
-        pvpCreatures[
-            defender.creature
+    const monster =
+        getPvpActiveMonster(
+            player
+        );
+
+
+    if (
+        monster.hp > 0
+    ) {
+
+        return false;
+    }
+
+
+    monster.hp = 0;
+
+    monster.fainted =
+        true;
+
+
+    if (
+        !pvpTeamHasLivingMonster(
+            player
+        )
+    ) {
+
+        const opponent =
+            player ===
+                match.player1
+                ? match.player2
+                : match.player1;
+
+
+        finishPvpMatch(
+            match,
+            opponent.accountId,
+            player.accountId
+        );
+
+
+        return true;
+    }
+
+
+    player.needsSwitch =
+        true;
+
+    player.action =
+        null;
+
+
+    return true;
+}
+
+
+function performPvpMove(
+    match,
+    attacker,
+    defender,
+    moveIndex
+) {
+
+    const attackerMonster =
+        getPvpActiveMonster(
+            attacker
+        );
+
+
+    const defenderMonster =
+        getPvpActiveMonster(
+            defender
+        );
+
+
+    if (
+        !attackerMonster ||
+        attackerMonster.hp <= 0
+    ) {
+
+        return null;
+    }
+
+
+    const move =
+        attackerMonster.moves[
+            moveIndex
         ];
+
+
+    if (
+        !move ||
+        move.pp <= 0
+    ) {
+
+        return null;
+    }
+
+
+    move.pp -= 1;
 
 
     const multiplier =
         pvpTypeMultiplier(
             move.type,
-            defenderCreature.type
+            defenderMonster.type
         );
 
 
@@ -1837,21 +2133,27 @@ function resolvePvpAttack(
         );
 
 
-    defender.hp =
+    defenderMonster.hp =
         Math.max(
             0,
-            defender.hp -
+            defenderMonster.hp -
             damage
         );
 
 
-    return {
+    const event = {
+
+        type:
+            "move",
 
         attacker:
             attacker.username,
 
         defender:
             defender.username,
+
+        creature:
+            attackerMonster.name,
 
         move:
             move.name,
@@ -1862,10 +2164,177 @@ function resolvePvpAttack(
         multiplier:
             multiplier
     };
+
+
+    checkPvpFaint(
+        match,
+        defender
+    );
+
+
+    return event;
+}
+
+
+function performPvpSwitch(
+    player,
+    newIndex
+) {
+
+    const oldMonster =
+        getPvpActiveMonster(
+            player
+        );
+
+
+    const newMonster =
+        player.team[
+            newIndex
+        ];
+
+
+    if (
+        !newMonster ||
+        newMonster.hp <= 0 ||
+        newIndex ===
+            player.activeIndex
+    ) {
+
+        return null;
+    }
+
+
+    player.activeIndex =
+        newIndex;
+
+    player.needsSwitch =
+        false;
+
+
+    return {
+
+        type:
+            "switch",
+
+        player:
+            player.username,
+
+        from:
+            oldMonster.name,
+
+        to:
+            newMonster.name
+    };
+}
+
+
+function performPvpItem(
+    player,
+    item
+) {
+
+    const monster =
+        getPvpActiveMonster(
+            player
+        );
+
+
+    if (
+        !consumePvpItem(
+            player,
+            item
+        )
+    ) {
+
+        return null;
+    }
+
+
+    if (
+        item === "potion"
+    ) {
+
+        monster.hp =
+            Math.min(
+                monster.maxHp,
+                monster.hp + 30
+            );
+
+
+        return {
+
+            type:
+                "item",
+
+            player:
+                player.username,
+
+            item:
+                "Potion",
+
+            message:
+                `${monster.name} recovered 30 HP.`
+        };
+    }
+
+
+    if (
+        item === "speedBoost"
+    ) {
+
+        player.speedBoosted =
+            true;
+
+
+        return {
+
+            type:
+                "item",
+
+            player:
+                player.username,
+
+            item:
+                "Speed Boost",
+
+            message:
+                `${monster.name}'s speed increased.`
+        };
+    }
+
+
+    return null;
+}
+
+
+function effectivePvpSpeed(
+    player
+) {
+
+    const monster =
+        getPvpActiveMonster(
+            player
+        );
+
+
+    return monster.speed +
+        (
+            player.speedBoosted
+                ? 30
+                : 0
+        );
 }
 
 
 function resolvePvpTurn(match) {
+
+    if (
+        match.status !==
+        "active"
+    ) {
+        return;
+    }
+
 
     if (
         !match.player1.action ||
@@ -1875,120 +2344,259 @@ function resolvePvpTurn(match) {
     }
 
 
-    const creature1 =
-        pvpCreatures[
-            match.player1.creature
-        ];
+    const p1 =
+        match.player1;
+
+    const p2 =
+        match.player2;
 
 
-    const creature2 =
-        pvpCreatures[
-            match.player2.creature
-        ];
+    const action1 =
+        p1.action;
 
-
-    const move1 =
-        creature1.moves[
-            match.player1.action.moveIndex
-        ];
-
-
-    const move2 =
-        creature2.moves[
-            match.player2.action.moveIndex
-        ];
-
-
-    let first;
-    let second;
-    let firstMove;
-    let secondMove;
-
-
-    if (
-        creature1.speed >=
-        creature2.speed
-    ) {
-
-        first =
-            match.player1;
-
-        second =
-            match.player2;
-
-        firstMove =
-            move1;
-
-        secondMove =
-            move2;
-
-    } else {
-
-        first =
-            match.player2;
-
-        second =
-            match.player1;
-
-        firstMove =
-            move2;
-
-        secondMove =
-            move1;
-    }
+    const action2 =
+        p2.action;
 
 
     const events = [];
 
 
-    events.push(
-        resolvePvpAttack(
-            first,
-            second,
-            firstMove
-        )
-    );
-
+    // SWITCHES OCCUR FIRST
 
     if (
-        second.hp <= 0
+        action1.type ===
+        "switch"
     ) {
 
-        match.lastResolution = {
-
-            turn:
-                match.turn,
-
-            events:
-                events
-        };
+        const event =
+            performPvpSwitch(
+                p1,
+                action1.teamIndex
+            );
 
 
-        match.player1.action =
-            null;
+        if (event) {
 
-        match.player2.action =
-            null;
-
-
-        finishPvpMatch(
-            match,
-            first.accountId,
-            second.accountId
-        );
-
-
-        return;
+            events.push(
+                event
+            );
+        }
     }
 
 
-    events.push(
-        resolvePvpAttack(
-            second,
-            first,
-            secondMove
-        )
-    );
+    if (
+        action2.type ===
+        "switch"
+    ) {
+
+        const event =
+            performPvpSwitch(
+                p2,
+                action2.teamIndex
+            );
+
+
+        if (event) {
+
+            events.push(
+                event
+            );
+        }
+    }
+
+
+    // ITEMS USE THE WHOLE TURN
+
+    if (
+        action1.type ===
+        "item"
+    ) {
+
+        const event =
+            performPvpItem(
+                p1,
+                action1.item
+            );
+
+
+        if (event) {
+
+            events.push(
+                event
+            );
+        }
+    }
+
+
+    if (
+        action2.type ===
+        "item"
+    ) {
+
+        const event =
+            performPvpItem(
+                p2,
+                action2.item
+            );
+
+
+        if (event) {
+
+            events.push(
+                event
+            );
+        }
+    }
+
+
+    const p1Attacks =
+        action1.type ===
+        "move";
+
+    const p2Attacks =
+        action2.type ===
+        "move";
+
+
+    if (
+        p1Attacks &&
+        p2Attacks
+    ) {
+
+        let first;
+        let second;
+
+        let firstAction;
+        let secondAction;
+
+
+        if (
+            effectivePvpSpeed(p1) >=
+            effectivePvpSpeed(p2)
+        ) {
+
+            first = p1;
+            second = p2;
+
+            firstAction =
+                action1;
+
+            secondAction =
+                action2;
+
+        } else {
+
+            first = p2;
+            second = p1;
+
+            firstAction =
+                action2;
+
+            secondAction =
+                action1;
+        }
+
+
+        const firstEvent =
+            performPvpMove(
+                match,
+                first,
+                second,
+                firstAction.moveIndex
+            );
+
+
+        first.speedBoosted =
+            false;
+
+
+        if (firstEvent) {
+
+            events.push(
+                firstEvent
+            );
+        }
+
+
+        if (
+            match.status ===
+                "active" &&
+            !second.needsSwitch &&
+            getPvpActiveMonster(second)
+                .hp > 0
+        ) {
+
+            const secondEvent =
+                performPvpMove(
+                    match,
+                    second,
+                    first,
+                    secondAction.moveIndex
+                );
+
+
+            second.speedBoosted =
+                false;
+
+
+            if (secondEvent) {
+
+                events.push(
+                    secondEvent
+                );
+            }
+        }
+
+
+    } else if (
+        p1Attacks
+    ) {
+
+        const event =
+            performPvpMove(
+                match,
+                p1,
+                p2,
+                action1.moveIndex
+            );
+
+
+        p1.speedBoosted =
+            false;
+
+
+        if (event) {
+
+            events.push(
+                event
+            );
+        }
+
+
+    } else if (
+        p2Attacks
+    ) {
+
+        const event =
+            performPvpMove(
+                match,
+                p2,
+                p1,
+                action2.moveIndex
+            );
+
+
+        p2.speedBoosted =
+            false;
+
+
+        if (event) {
+
+            events.push(
+                event
+            );
+        }
+    }
 
 
     match.lastResolution = {
@@ -1997,35 +2605,42 @@ function resolvePvpTurn(match) {
             match.turn,
 
         events:
-            events
+            events,
+
+        timestamp:
+            Date.now()
     };
 
 
-    match.player1.action =
+    p1.action =
         null;
 
-    match.player2.action =
+    p2.action =
         null;
 
 
     if (
-        first.hp <= 0
+        match.status ===
+        "active"
     ) {
 
-        finishPvpMatch(
-            match,
-            second.accountId,
-            first.accountId
-        );
+        match.turn += 1;
 
-        return;
+
+        if (
+            p1.needsSwitch ||
+            p2.needsSwitch
+        ) {
+
+            match.message =
+                "A monster fainted. A replacement must be selected.";
+
+        } else {
+
+            match.message =
+                "Choose your next action.";
+        }
     }
-
-
-    match.turn += 1;
-
-    match.message =
-        "Choose your next move.";
 
 
     savePvpMatch(
@@ -2035,7 +2650,7 @@ function resolvePvpTurn(match) {
 
 
 
-// JOIN OR CREATE PVP
+// PVP JOIN
 
 
 app.post(
@@ -2047,58 +2662,58 @@ app.post(
             req.session.accountId;
 
 
-        const existing =
-            getAllPvpMatches()
-                .find(
-                    match =>
-                        (
-                            match.status ===
-                                "waiting" ||
-                            match.status ===
-                                "active"
-                        ) &&
-                        (
-                            (
-                                match.player1 &&
-                                match.player1.accountId ===
-                                    accountId
-                            ) ||
-                            (
-                                match.player2 &&
-                                match.player2.accountId ===
-                                    accountId
-                            )
-                        )
-                );
+        const matches =
+            getAllPvpMatches();
 
 
-        if (existing) {
+        const existingMatch =
+            matches.find(
+                match =>
+                    (
+                        match.status ===
+                            "waiting" ||
+                        match.status ===
+                            "active"
+                    ) &&
+                    (
+                        match.player1?.accountId ===
+                            accountId ||
+                        match.player2?.accountId ===
+                            accountId
+                    )
+            );
+
+
+        if (existingMatch) {
+
+            req.session.pvpMatchId =
+                existingMatch.matchId;
+
 
             return res.json({
 
                 success: true,
 
                 matchId:
-                    existing.matchId,
+                    existingMatch.matchId,
 
                 status:
-                    existing.status
+                    existingMatch.status
             });
         }
 
 
-        const waiting =
-            getAllPvpMatches()
-                .find(
-                    match =>
-                        match.status ===
-                            "waiting" &&
-                        match.player1.accountId !==
-                            accountId
-                );
+        const waitingMatch =
+            matches.find(
+                match =>
+                    match.status ===
+                        "waiting" &&
+                    match.player1.accountId !==
+                        accountId
+            );
 
 
-        if (waiting) {
+        if (waitingMatch) {
 
             const player2 =
                 createPvpPlayer(
@@ -2106,29 +2721,42 @@ app.post(
                 );
 
 
-            waiting.player2 =
+            if (!player2) {
+
+                return res
+                    .status(500)
+                    .json({
+                        success: false,
+                        message:
+                            "Could not load your account."
+                    });
+            }
+
+
+            waitingMatch.player2 =
                 player2;
 
-            waiting.status =
+            waitingMatch.status =
                 "active";
 
-            waiting.startedAt =
+            waitingMatch.startedAt =
                 Date.now();
 
-            waiting.message =
-                "Battle started! Choose your move.";
+            waitingMatch.message =
+                "Battle started! Choose your action.";
 
-            waiting.player1.lastSeen =
+
+            waitingMatch.player1.lastSeen =
                 Date.now();
 
 
             savePvpMatch(
-                waiting
+                waitingMatch
             );
 
 
             req.session.pvpMatchId =
-                waiting.matchId;
+                waitingMatch.matchId;
 
 
             return res.json({
@@ -2136,7 +2764,7 @@ app.post(
                 success: true,
 
                 matchId:
-                    waiting.matchId,
+                    waitingMatch.matchId,
 
                 status:
                     "active"
@@ -2148,6 +2776,18 @@ app.post(
             createPvpPlayer(
                 accountId
             );
+
+
+        if (!player1) {
+
+            return res
+                .status(500)
+                .json({
+                    success: false,
+                    message:
+                        "Could not load your account."
+                });
+        }
 
 
         const matchId =
@@ -2245,7 +2885,9 @@ app.post(
             return res
                 .status(404)
                 .json({
-                    success: false
+                    success: false,
+                    message:
+                        "Match not found."
                 });
         }
 
@@ -2254,13 +2896,13 @@ app.post(
             req.session.accountId;
 
 
-        let player = null;
+        let player =
+            null;
 
 
         if (
-            match.player1 &&
-            match.player1.accountId ===
-                accountId
+            match.player1?.accountId ===
+            accountId
         ) {
 
             player =
@@ -2269,9 +2911,8 @@ app.post(
 
 
         if (
-            match.player2 &&
-            match.player2.accountId ===
-                accountId
+            match.player2?.accountId ===
+            accountId
         ) {
 
             player =
@@ -2284,7 +2925,9 @@ app.post(
             return res
                 .status(403)
                 .json({
-                    success: false
+                    success: false,
+                    message:
+                        "You are not part of this match."
                 });
         }
 
@@ -2341,18 +2984,23 @@ app.get(
         }
 
 
+        checkPvpDisconnect(
+            match
+        );
+
+
         const accountId =
             req.session.accountId;
 
 
         let me;
+
         let opponent;
 
 
         if (
-            match.player1 &&
-            match.player1.accountId ===
-                accountId
+            match.player1?.accountId ===
+            accountId
         ) {
 
             me =
@@ -2362,9 +3010,8 @@ app.get(
                 match.player2;
 
         } else if (
-            match.player2 &&
-            match.player2.accountId ===
-                accountId
+            match.player2?.accountId ===
+            accountId
         ) {
 
             me =
@@ -2378,14 +3025,11 @@ app.get(
             return res
                 .status(403)
                 .json({
-                    success: false
+                    success: false,
+                    message:
+                        "You are not part of this match."
                 });
         }
-
-
-        checkPvpDisconnect(
-            match
-        );
 
 
         res.json({
@@ -2414,48 +3058,10 @@ app.get(
                 accountId,
 
             player:
-                me
-                    ? {
-                        username:
-                            me.username,
-
-                        creature:
-                            me.creature,
-
-                        hp:
-                            me.hp,
-
-                        maxHp:
-                            me.maxHp,
-
-                        actionSubmitted:
-                            Boolean(
-                                me.action
-                            )
-                    }
-                    : null,
+                me,
 
             opponent:
-                opponent
-                    ? {
-                        username:
-                            opponent.username,
-
-                        creature:
-                            opponent.creature,
-
-                        hp:
-                            opponent.hp,
-
-                        maxHp:
-                            opponent.maxHp,
-
-                        actionSubmitted:
-                            Boolean(
-                                opponent.action
-                            )
-                    }
-                    : null,
+                opponent,
 
             lastResolution:
                 match.lastResolution
@@ -2465,7 +3071,7 @@ app.get(
 
 
 
-// PVP ACTION
+// SUBMIT PVP ACTION
 
 
 app.post(
@@ -2511,35 +3117,12 @@ app.post(
         }
 
 
-        const moveIndex =
-            Number(
-                req.body.moveIndex
-            );
-
-
-        if (
-            !Number.isInteger(
-                moveIndex
-            ) ||
-            moveIndex < 0 ||
-            moveIndex > 3
-        ) {
-
-            return res
-                .status(400)
-                .json({
-                    success: false,
-                    message:
-                        "Invalid move."
-                });
-        }
-
-
         const accountId =
             req.session.accountId;
 
 
-        let player;
+        let player =
+            null;
 
 
         if (
@@ -2551,9 +3134,8 @@ app.post(
                 match.player1;
 
         } else if (
-            match.player2 &&
-            match.player2.accountId ===
-                accountId
+            match.player2?.accountId ===
+            accountId
         ) {
 
             player =
@@ -2566,31 +3148,315 @@ app.post(
             return res
                 .status(403)
                 .json({
-                    success: false
+                    success: false,
+                    message:
+                        "You are not part of this match."
                 });
         }
 
 
-        if (player.action) {
+        const type =
+            req.body.type;
+
+
+        // FORCED REPLACEMENT
+
+        if (
+            player.needsSwitch
+        ) {
+
+            if (
+                type !== "switch"
+            ) {
+
+                return res
+                    .status(400)
+                    .json({
+                        success: false,
+                        message:
+                            "You must select another living monster."
+                    });
+            }
+
+
+            const teamIndex =
+                Number(
+                    req.body.teamIndex
+                );
+
+
+            const monster =
+                player.team[
+                    teamIndex
+                ];
+
+
+            if (
+                !Number.isInteger(
+                    teamIndex
+                ) ||
+                !monster ||
+                monster.hp <= 0 ||
+                teamIndex ===
+                    player.activeIndex
+            ) {
+
+                return res
+                    .status(400)
+                    .json({
+                        success: false,
+                        message:
+                            "Invalid replacement monster."
+                    });
+            }
+
+
+            const event =
+                performPvpSwitch(
+                    player,
+                    teamIndex
+                );
+
+
+            match.lastResolution = {
+
+                turn:
+                    match.turn,
+
+                events: [
+                    event
+                ],
+
+                timestamp:
+                    Date.now()
+            };
+
+
+            if (
+                !match.player1.needsSwitch &&
+                !match.player2.needsSwitch
+            ) {
+
+                match.message =
+                    "Choose your next action.";
+            }
+
+
+            savePvpMatch(
+                match
+            );
+
+
+            return res.json({
+
+                success: true,
+
+                forcedSwitch:
+                    true
+            });
+        }
+
+
+        if (
+            player.action
+        ) {
 
             return res
                 .status(400)
                 .json({
                     success: false,
                     message:
-                        "You already selected a move."
+                        "You already selected an action this turn."
                 });
         }
 
 
-        player.action = {
+        // MOVE
 
-            type:
-                "move",
+        if (
+            type === "move"
+        ) {
 
-            moveIndex:
-                moveIndex
-        };
+            const moveIndex =
+                Number(
+                    req.body.moveIndex
+                );
+
+
+            const monster =
+                getPvpActiveMonster(
+                    player
+                );
+
+
+            const move =
+                monster.moves[
+                    moveIndex
+                ];
+
+
+            if (
+                !Number.isInteger(
+                    moveIndex
+                ) ||
+                !move ||
+                move.pp <= 0
+            ) {
+
+                return res
+                    .status(400)
+                    .json({
+                        success: false,
+                        message:
+                            "That move cannot be used."
+                    });
+            }
+
+
+            player.action = {
+
+                type:
+                    "move",
+
+                moveIndex:
+                    moveIndex
+            };
+
+
+        // SWITCH
+
+        } else if (
+            type === "switch"
+        ) {
+
+            const teamIndex =
+                Number(
+                    req.body.teamIndex
+                );
+
+
+            const monster =
+                player.team[
+                    teamIndex
+                ];
+
+
+            if (
+                !Number.isInteger(
+                    teamIndex
+                ) ||
+                !monster ||
+                monster.hp <= 0 ||
+                teamIndex ===
+                    player.activeIndex
+            ) {
+
+                return res
+                    .status(400)
+                    .json({
+                        success: false,
+                        message:
+                            "That monster cannot be selected."
+                    });
+            }
+
+
+            player.action = {
+
+                type:
+                    "switch",
+
+                teamIndex:
+                    teamIndex
+            };
+
+
+        // ITEM
+
+        } else if (
+            type === "item"
+        ) {
+
+            const item =
+                req.body.item;
+
+
+            if (
+                item !== "potion" &&
+                item !== "speedBoost"
+            ) {
+
+                return res
+                    .status(400)
+                    .json({
+                        success: false,
+                        message:
+                            "Invalid battle item."
+                    });
+            }
+
+
+            if (
+                !player.inventory[item] ||
+                player.inventory[item] <= 0
+            ) {
+
+                return res
+                    .status(400)
+                    .json({
+                        success: false,
+                        message:
+                            "You do not have that item."
+                    });
+            }
+
+
+            if (
+                item === "potion"
+            ) {
+
+                const monster =
+                    getPvpActiveMonster(
+                        player
+                    );
+
+
+                if (
+                    monster.hp >=
+                    monster.maxHp
+                ) {
+
+                    return res
+                        .status(400)
+                        .json({
+                            success: false,
+                            message:
+                                "Your monster already has full HP."
+                        });
+                }
+            }
+
+
+            player.action = {
+
+                type:
+                    "item",
+
+                item:
+                    item
+            };
+
+
+        } else {
+
+            return res
+                .status(400)
+                .json({
+                    success: false,
+                    message:
+                        "Invalid action."
+                });
+        }
 
 
         player.lastSeen =
@@ -2640,7 +3506,9 @@ app.post(
             return res
                 .status(404)
                 .json({
-                    success: false
+                    success: false,
+                    message:
+                        "Match not found."
                 });
         }
 
@@ -2649,10 +3517,25 @@ app.post(
             req.session.accountId;
 
 
+        // CANCEL WAITING MATCH WITHOUT LOSS
+
         if (
             match.status ===
             "waiting"
         ) {
+
+            if (
+                match.player1.accountId !==
+                accountId
+            ) {
+
+                return res
+                    .status(403)
+                    .json({
+                        success: false
+                    });
+            }
+
 
             match.status =
                 "cancelled";
@@ -2667,7 +3550,11 @@ app.post(
 
 
             return res.json({
-                success: true
+
+                success: true,
+
+                result:
+                    "cancelled"
             });
         }
 
@@ -2678,7 +3565,11 @@ app.post(
         ) {
 
             return res.json({
-                success: true
+
+                success: true,
+
+                status:
+                    match.status
             });
         }
 
@@ -2694,10 +3585,21 @@ app.post(
             winnerId =
                 match.player2.accountId;
 
-        } else {
+        } else if (
+            match.player2.accountId ===
+            accountId
+        ) {
 
             winnerId =
                 match.player1.accountId;
+
+        } else {
+
+            return res
+                .status(403)
+                .json({
+                    success: false
+                });
         }
 
 
@@ -2709,7 +3611,7 @@ app.post(
 
 
         match.message =
-            "A player forfeited.";
+            "A player forfeited the battle.";
 
 
         savePvpMatch(
@@ -2718,7 +3620,11 @@ app.post(
 
 
         res.json({
-            success: true
+
+            success: true,
+
+            result:
+                "forfeit"
         });
     }
 );
@@ -2793,7 +3699,7 @@ app.post(
 
 
 
-// Public website
+// PUBLIC WEBSITE
 
 
 app.use(
@@ -2804,7 +3710,7 @@ app.use(
 
 
 
-// Start server
+// START SERVER
 
 
 app.listen(
