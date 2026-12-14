@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="page-card">
+
+        <h1>Create Account</h1>
+
+        <form id="createAccountForm">
+
+            <label for="newUsername">
+                Username
+            </label>
+
+            <input
+                type="text"
+                id="newUsername"
+            >
+
+            <label for="newPassword">
+                Password
+            </label>
+
+            <input
+                type="password"
+                id="newPassword"
+            >
+
+
+            <fieldset>
+
+                <legend>
+                    Choose Your Starter
+                </legend>
+
+
+                <label class="starter-option">
+
+                    <input
+                        type="radio"
+                        name="starter"
+                        value="Emberfox"
+                    >
+
+                    🔥 Emberfox
+                    <span>Fire</span>
+
+                </label>
+
+
+                <label class="starter-option">
+
+                    <input
+                        type="radio"
+                        name="starter"
+                        value="Aquafin"
+                    >
+
+                    💧 Aquafin
+                    <span>Water</span>
+
+                </label>
+
+
+                <label class="starter-option">
+
+                    <input
+                        type="radio"
+                        name="starter"
+                        value="Mossling"
+                    >
+
+                    🌿 Mossling
+                    <span>Grass</span>
+
+                </label>
+
+            </fieldset>
+
+
+            <button type="submit">
+                Create Account
+            </button>
+
+        </form>
+
+
+        <button
+            id="backButton"
+            class="secondary-button"
+        >
+            Back to Login
+        </button>
+
+    </div>
+
+    <script src="create.js"></script>
+
+</body>
+
+</html>
