@@ -13,6 +13,7 @@ async function checkLogin() {
                 "/api/session"
             );
 
+
         const data =
             await response.json();
 
@@ -43,6 +44,10 @@ async function checkLogin() {
 checkLogin();
 
 
+// --------------------------------
+// COMPUTER BATTLE
+// --------------------------------
+
 document
     .getElementById(
         "computerBattleButton"
@@ -52,10 +57,14 @@ document
         () => {
 
             window.location.href =
-                "battle.html?mode=computer";
+                "battle.html";
         }
     );
 
+
+// --------------------------------
+// PVP BATTLE
+// --------------------------------
 
 document
     .getElementById(
@@ -66,10 +75,14 @@ document
         () => {
 
             window.location.href =
-                "battle.html?mode=pvp";
+                "pvp.html";
         }
     );
 
+
+// --------------------------------
+// LEADERBOARD
+// --------------------------------
 
 document
     .getElementById(
@@ -85,6 +98,10 @@ document
     );
 
 
+// --------------------------------
+// ACCOUNT DETAILS
+// --------------------------------
+
 document
     .getElementById(
         "accountButton"
@@ -98,6 +115,10 @@ document
         }
     );
 
+
+// --------------------------------
+// INVENTORY
+// --------------------------------
 
 document
     .getElementById(
@@ -113,6 +134,10 @@ document
     );
 
 
+// --------------------------------
+// STORE
+// --------------------------------
+
 document
     .getElementById(
         "storeButton"
@@ -127,7 +152,10 @@ document
     );
 
 
-// Main menu button simply stays here
+// --------------------------------
+// MAIN MENU
+// --------------------------------
+
 document
     .getElementById(
         "menuButton"
@@ -142,7 +170,10 @@ document
     );
 
 
-// Logout
+// --------------------------------
+// LOGOUT
+// --------------------------------
+
 document
     .getElementById(
         "logoutButton"
