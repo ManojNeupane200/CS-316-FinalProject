@@ -1,65 +1,24 @@
-const creatures = {
+let matchId =
+    null;
 
-    Emberfox: {
+let latestMatch =
+    null;
 
-        type: "Fire",
+let matchFinished =
+    false;
 
-        icon: "🔥",
-
-        moves: [
-            "Flame Burst",
-            "Fire Claw",
-            "Quick Strike",
-            "Heat Wave"
-        ]
-    },
+let lastAnimatedTime =
+    0;
 
 
-    Aquafin: {
 
-        type: "Water",
-
-        icon: "💧",
-
-        moves: [
-            "Water Blast",
-            "Aqua Tail",
-            "Quick Strike",
-            "Tidal Wave"
-        ]
-    },
-
-
-    Mossling: {
-
-        type: "Grass",
-
-        icon: "🌿",
-
-        moves: [
-            "Leaf Slash",
-            "Vine Whip",
-            "Quick Strike",
-            "Nature Burst"
-        ]
-    }
-};
-
-
-let matchId = null;
-
-let currentTurn = 0;
-
-let lastAnimatedTurn = 0;
-
-let matchFinished = false;
+// ELEMENTS
 
 
 const matchStatus =
     document.getElementById(
         "matchStatus"
     );
-
 
 const battleMessage =
     document.getElementById(
@@ -72,24 +31,20 @@ const playerName =
         "playerName"
     );
 
-
 const playerType =
     document.getElementById(
         "playerType"
     );
-
 
 const playerCreature =
     document.getElementById(
         "playerCreature"
     );
 
-
 const playerHpBar =
     document.getElementById(
         "playerHpBar"
     );
-
 
 const playerHpText =
     document.getElementById(
@@ -102,28 +57,45 @@ const opponentName =
         "opponentName"
     );
 
-
 const opponentType =
     document.getElementById(
         "opponentType"
     );
-
 
 const opponentCreature =
     document.getElementById(
         "opponentCreature"
     );
 
-
 const opponentHpBar =
     document.getElementById(
         "opponentHpBar"
     );
 
-
 const opponentHpText =
     document.getElementById(
         "opponentHpText"
+    );
+
+
+const playerTeamDisplay =
+    document.getElementById(
+        "playerTeamDisplay"
+    );
+
+const opponentTeamDisplay =
+    document.getElementById(
+        "opponentTeamDisplay"
+    );
+
+const switchButtons =
+    document.getElementById(
+        "pvpSwitchButtons"
+    );
+
+const inventoryText =
+    document.getElementById(
+        "pvpInventoryText"
     );
 
 
@@ -133,7 +105,53 @@ const moveButtons =
     );
 
 
-function disableMoves(
+const potionButton =
+    document.getElementById(
+        "pvpPotionButton"
+    );
+
+const speedBoostButton =
+    document.getElementById(
+        "pvpSpeedBoostButton"
+    );
+
+
+
+// BASIC HELPERS
+
+
+function wait(milliseconds) {
+
+    return new Promise(
+        resolve =>
+            setTimeout(
+                resolve,
+                milliseconds
+            )
+    );
+}
+
+
+function getActiveMonster(player) {
+
+    if (
+        !player ||
+        !Array.isArray(
+            player.team
+        )
+    ) {
+
+        return null;
+    }
+
+
+    return player.team[
+        player.activeIndex
+    ];
+}
+
+
+function disableAllActions(
     disabled
 ) {
 
@@ -144,7 +162,31 @@ function disableMoves(
                 disabled;
         }
     );
+
+
+    potionButton.disabled =
+        disabled;
+
+    speedBoostButton.disabled =
+        disabled;
+
+
+    switchButtons
+        .querySelectorAll(
+            "button"
+        )
+        .forEach(
+            button => {
+
+                button.disabled =
+                    disabled;
+            }
+        );
 }
+
+
+
+// ANIMATIONS
 
 
 function animateAttack(
@@ -183,7 +225,326 @@ function animateDamage(
 }
 
 
-async function animateTurn(
+function animateFaint(
+    element
+) {
+
+    element.classList.remove(
+        "faint-animation"
+    );
+
+
+    void element.offsetWidth;
+
+
+    element.classList.add(
+        "faint-animation"
+    );
+}
+
+
+function resetAnimation(
+    element
+) {
+
+    element.classList.remove(
+        "attack-animation"
+    );
+
+    element.classList.remove(
+        "damage-animation"
+    );
+
+    element.classList.remove(
+        "faint-animation"
+    );
+}
+
+
+
+// TEAM DISPLAY
+
+
+function renderTeam(
+    container,
+    player,
+    hideOpponentHp
+) {
+
+    container.innerHTML =
+        "";
+
+
+    if (
+        !player ||
+        !Array.isArray(
+            player.team
+        )
+    ) {
+
+        return;
+    }
+
+
+    player.team.forEach(
+        (monster, index) => {
+
+            const item =
+                document.createElement(
+                    "div"
+                );
+
+
+            item.className =
+                "team-monster";
+
+
+            if (
+                index ===
+                player.activeIndex
+            ) {
+
+                item.classList.add(
+                    "active-monster"
+                );
+            }
+
+
+            if (
+                monster.hp <= 0
+            ) {
+
+                item.classList.add(
+                    "fainted-monster"
+                );
+            }
+
+
+            let status;
+
+
+            if (
+                monster.hp <= 0
+            ) {
+
+                status =
+                    "Fainted";
+
+            } else if (
+                hideOpponentHp
+            ) {
+
+                status =
+                    "Ready";
+
+            } else {
+
+                status =
+                    monster.hp +
+                    "/" +
+                    monster.maxHp +
+                    " HP";
+            }
+
+
+            item.innerHTML = `
+
+                <span class="team-icon">
+                    ${monster.icon}
+                </span>
+
+                <strong>
+                    ${monster.name}
+                </strong>
+
+                <span>
+                    ${status}
+                </span>
+            `;
+
+
+            container.appendChild(
+                item
+            );
+        }
+    );
+}
+
+
+
+// SWITCH BUTTONS
+
+
+function renderSwitchButtons(
+    player
+) {
+
+    switchButtons.innerHTML =
+        "";
+
+
+    if (!player) {
+        return;
+    }
+
+
+    player.team.forEach(
+        (monster, index) => {
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+
+            button.textContent =
+                monster.icon +
+                " " +
+                monster.name +
+                " (" +
+                Math.max(
+                    0,
+                    monster.hp
+                ) +
+                " HP)";
+
+
+            button.disabled =
+                matchFinished ||
+                monster.hp <= 0 ||
+                index ===
+                    player.activeIndex ||
+                (
+                    Boolean(
+                        player.action
+                    ) &&
+                    !player.needsSwitch
+                );
+
+
+            button.addEventListener(
+                "click",
+                () => {
+
+                    submitSwitch(
+                        index
+                    );
+                }
+            );
+
+
+            switchButtons.appendChild(
+                button
+            );
+        }
+    );
+}
+
+
+
+// MOVE DISPLAY
+
+
+function updateMoves(player) {
+
+    const monster =
+        getActiveMonster(
+            player
+        );
+
+
+    if (!monster) {
+
+        moveButtons.forEach(
+            button => {
+
+                button.disabled =
+                    true;
+            }
+        );
+
+        return;
+    }
+
+
+    monster.moves.forEach(
+        (move, index) => {
+
+            const button =
+                moveButtons[index];
+
+
+            button.textContent =
+                move.name +
+                " | " +
+                move.power +
+                " Power | PP " +
+                move.pp +
+                "/" +
+                move.maxPP;
+
+
+            button.disabled =
+                matchFinished ||
+                player.needsSwitch ||
+                Boolean(
+                    player.action
+                ) ||
+                move.pp <= 0;
+        }
+    );
+}
+
+
+
+// INVENTORY DISPLAY
+
+
+function updateInventory(player) {
+
+    if (!player) {
+        return;
+    }
+
+
+    const potionCount =
+        player.inventory?.potion || 0;
+
+    const speedCount =
+        player.inventory?.speedBoost || 0;
+
+
+    inventoryText.textContent =
+        "Potions: " +
+        potionCount +
+        " | Speed Boosts: " +
+        speedCount;
+
+
+    potionButton.disabled =
+        matchFinished ||
+        player.needsSwitch ||
+        Boolean(
+            player.action
+        ) ||
+        potionCount <= 0;
+
+
+    speedBoostButton.disabled =
+        matchFinished ||
+        player.needsSwitch ||
+        Boolean(
+            player.action
+        ) ||
+        speedCount <= 0;
+}
+
+
+
+// ANIMATE SERVER TURN RESULT
+
+
+async function animateResolution(
     resolution,
     myUsername
 ) {
@@ -194,15 +555,17 @@ async function animateTurn(
 
 
     if (
-        resolution.turn <=
-        lastAnimatedTurn
+        !resolution.timestamp ||
+        resolution.timestamp <=
+            lastAnimatedTime
     ) {
+
         return;
     }
 
 
-    lastAnimatedTurn =
-        resolution.turn;
+    lastAnimatedTime =
+        resolution.timestamp;
 
 
     for (
@@ -210,66 +573,138 @@ async function animateTurn(
         resolution.events
     ) {
 
-        const iAttacked =
-            event.attacker ===
-            myUsername;
+        if (!event) {
+            continue;
+        }
 
 
-        if (iAttacked) {
+        if (
+            event.type ===
+            "move"
+        ) {
+
+            const iAttacked =
+                event.attacker ===
+                myUsername;
+
+
+            const attackerElement =
+                iAttacked
+                    ? playerCreature
+                    : opponentCreature;
+
+
+            const defenderElement =
+                iAttacked
+                    ? opponentCreature
+                    : playerCreature;
+
+
+            battleMessage.textContent =
+                event.attacker +
+                " used " +
+                event.move +
+                "!";
+
 
             animateAttack(
-                playerCreature
+                attackerElement
             );
 
 
-            setTimeout(
-                () => {
-
-                    animateDamage(
-                        opponentCreature
-                    );
-                },
+            await wait(
                 300
             );
 
-        } else {
 
-            animateAttack(
+            animateDamage(
+                defenderElement
+            );
+
+
+            if (
+                event.multiplier === 2
+            ) {
+
+                battleMessage.textContent +=
+                    " Super effective!";
+
+            } else if (
+                event.multiplier === 0.5
+            ) {
+
+                battleMessage.textContent +=
+                    " Not very effective.";
+            }
+
+
+            await wait(
+                650
+            );
+
+
+        } else if (
+            event.type ===
+            "switch"
+        ) {
+
+            battleMessage.textContent =
+                event.player +
+                " switched to " +
+                event.to +
+                "!";
+
+
+            resetAnimation(
+                playerCreature
+            );
+
+            resetAnimation(
                 opponentCreature
             );
 
 
-            setTimeout(
-                () => {
+            await wait(
+                500
+            );
 
-                    animateDamage(
-                        playerCreature
-                    );
-                },
-                300
+
+        } else if (
+            event.type ===
+            "item"
+        ) {
+
+            battleMessage.textContent =
+                event.player +
+                " used " +
+                event.item +
+                "!";
+
+
+            await wait(
+                500
             );
         }
-
-
-        await new Promise(
-            resolve =>
-                setTimeout(
-                    resolve,
-                    700
-                )
-        );
     }
 }
 
 
-function updateBattleDisplay(
-    data
-) {
+
+// UPDATE COMPLETE BATTLE SCREEN
+
+
+function updateBattleDisplay(data) {
+
+    latestMatch =
+        data;
+
 
     matchStatus.textContent =
         "Status: " +
         data.status;
 
+
+    // WAITING
 
     if (
         data.status ===
@@ -279,25 +714,70 @@ function updateBattleDisplay(
         battleMessage.textContent =
             "Waiting for another player...";
 
-        disableMoves(
+
+        disableAllActions(
             true
         );
+
 
         return;
     }
 
+
+    // DISRUPTED
 
     if (
         data.status ===
         "disrupted"
     ) {
 
-        matchFinished = true;
+        matchFinished =
+            true;
+
 
         battleMessage.textContent =
             "Battle disrupted. No win or loss was recorded.";
 
-        disableMoves(
+
+        disableAllActions(
+            true
+        );
+
+
+        return;
+    }
+
+
+    // CANCELLED
+
+    if (
+        data.status ===
+        "cancelled"
+    ) {
+
+        matchFinished =
+            true;
+
+
+        battleMessage.textContent =
+            "Match cancelled.";
+
+
+        disableAllActions(
+            true
+        );
+
+
+        return;
+    }
+
+
+    if (
+        !data.player ||
+        !data.opponent
+    ) {
+
+        disableAllActions(
             true
         );
 
@@ -305,14 +785,140 @@ function updateBattleDisplay(
     }
 
 
+    const player =
+        data.player;
+
+    const opponent =
+        data.opponent;
+
+
+    const myMonster =
+        getActiveMonster(
+            player
+        );
+
+
+    const enemyMonster =
+        getActiveMonster(
+            opponent
+        );
+
+
+    // PLAYER DISPLAY
+
+    if (myMonster) {
+
+        playerName.textContent =
+            player.username +
+            " - " +
+            myMonster.name;
+
+
+        playerType.textContent =
+            "Type: " +
+            myMonster.type;
+
+
+        playerCreature.textContent =
+            myMonster.icon;
+
+
+        playerHpText.textContent =
+            myMonster.hp +
+            " / " +
+            myMonster.maxHp +
+            " HP";
+
+
+        playerHpBar.style.width =
+            Math.max(
+                0,
+                myMonster.hp /
+                    myMonster.maxHp *
+                    100
+            ) +
+            "%";
+    }
+
+
+    // OPPONENT DISPLAY
+
+    if (enemyMonster) {
+
+        opponentName.textContent =
+            opponent.username +
+            " - " +
+            enemyMonster.name;
+
+
+        opponentType.textContent =
+            "Type: " +
+            enemyMonster.type;
+
+
+        opponentCreature.textContent =
+            enemyMonster.icon;
+
+
+        opponentHpText.textContent =
+            enemyMonster.hp +
+            " / " +
+            enemyMonster.maxHp +
+            " HP";
+
+
+        opponentHpBar.style.width =
+            Math.max(
+                0,
+                enemyMonster.hp /
+                    enemyMonster.maxHp *
+                    100
+            ) +
+            "%";
+    }
+
+
+    renderTeam(
+        playerTeamDisplay,
+        player,
+        false
+    );
+
+
+    renderTeam(
+        opponentTeamDisplay,
+        opponent,
+        true
+    );
+
+
+    updateMoves(
+        player
+    );
+
+
+    renderSwitchButtons(
+        player
+    );
+
+
+    updateInventory(
+        player
+    );
+
+
+    // FINISHED
+
     if (
         data.status ===
         "finished"
     ) {
 
-        matchFinished = true;
+        matchFinished =
+            true;
 
-        disableMoves(
+
+        disableAllActions(
             true
         );
 
@@ -323,112 +929,20 @@ function updateBattleDisplay(
         ) {
 
             battleMessage.textContent =
-                "You won the PvP battle! +50 coins!";
+                "Victory! You defeated all 3 opponent monsters and earned +50 coins!";
 
         } else {
 
             battleMessage.textContent =
-                "You lost the PvP battle.";
+                "All 3 of your monsters fainted. You lost the PvP battle.";
         }
-    }
 
 
-    if (
-        !data.player ||
-        !data.opponent
-    ) {
         return;
     }
 
 
-    const myCreature =
-        creatures[
-            data.player.creature
-        ];
-
-
-    const enemyCreatureData =
-        creatures[
-            data.opponent.creature
-        ];
-
-
-    playerName.textContent =
-        data.player.username;
-
-
-    playerType.textContent =
-        "Type: " +
-        myCreature.type;
-
-
-    playerCreature.textContent =
-        myCreature.icon;
-
-
-    opponentName.textContent =
-        data.opponent.username;
-
-
-    opponentType.textContent =
-        "Type: " +
-        enemyCreatureData.type;
-
-
-    opponentCreature.textContent =
-        enemyCreatureData.icon;
-
-
-    const playerPercent =
-        Math.max(
-            0,
-            data.player.hp /
-            data.player.maxHp *
-            100
-        );
-
-
-    const opponentPercent =
-        Math.max(
-            0,
-            data.opponent.hp /
-            data.opponent.maxHp *
-            100
-        );
-
-
-    playerHpBar.style.width =
-        playerPercent + "%";
-
-
-    opponentHpBar.style.width =
-        opponentPercent + "%";
-
-
-    playerHpText.textContent =
-        data.player.hp +
-        " / " +
-        data.player.maxHp +
-        " HP";
-
-
-    opponentHpText.textContent =
-        data.opponent.hp +
-        " / " +
-        data.opponent.maxHp +
-        " HP";
-
-
-    myCreature.moves.forEach(
-        (move, index) => {
-
-            moveButtons[
-                index
-            ].textContent =
-                move;
-        }
-    );
-
+    // ACTIVE
 
     if (
         data.status ===
@@ -436,42 +950,62 @@ function updateBattleDisplay(
     ) {
 
         if (
-            data.player.actionSubmitted
+            player.needsSwitch
         ) {
 
             battleMessage.textContent =
-                "Move selected. Waiting for opponent...";
+                "Your monster fainted. Choose another monster!";
 
-            disableMoves(
-                true
+
+            moveButtons.forEach(
+                button => {
+
+                    button.disabled =
+                        true;
+                }
             );
+
+
+            potionButton.disabled =
+                true;
+
+            speedBoostButton.disabled =
+                true;
+
+
+        } else if (
+            opponent.needsSwitch
+        ) {
+
+            battleMessage.textContent =
+                "Waiting for your opponent to choose another monster...";
+
+
+        } else if (
+            player.action
+        ) {
+
+            battleMessage.textContent =
+                "Action selected. Waiting for opponent...";
+
 
         } else {
 
             battleMessage.textContent =
-                "Choose your move.";
-
-            disableMoves(
-                false
-            );
+                "Choose a move, switch monster, or use an item.";
         }
     }
 
 
-    if (
-        data.lastResolution
-    ) {
-
-        animateTurn(
-            data.lastResolution,
-            data.player.username
-        );
-    }
-
-
-    currentTurn =
-        data.turn;
+    animateResolution(
+        data.lastResolution,
+        player.username
+    );
 }
+
+
+
+// POLL MATCH
 
 
 async function pollMatch() {
@@ -497,7 +1031,8 @@ async function pollMatch() {
         if (!response.ok) {
 
             battleMessage.textContent =
-                data.message;
+                data.message ||
+                "Unable to load battle.";
 
             return;
         }
@@ -510,18 +1045,14 @@ async function pollMatch() {
 
     } catch (error) {
 
-        /*
-            Do NOT log the player out.
-
-            A temporary network failure
-            should leave their account
-            usable when connection returns.
-        */
-
         battleMessage.textContent =
             "Connection interrupted. Attempting to reconnect...";
     }
 }
+
+
+
+// HEARTBEAT
 
 
 async function sendHeartbeat() {
@@ -530,6 +1061,7 @@ async function sendHeartbeat() {
         !matchId ||
         matchFinished
     ) {
+
         return;
     }
 
@@ -548,14 +1080,18 @@ async function sendHeartbeat() {
     } catch (error) {
 
         /*
-            Intentionally do nothing.
+            Do nothing here.
 
-            The opponent's server-side
-            heartbeat check will mark
-            the battle disrupted.
+            If the connection is actually
+            lost, the server will eventually
+            mark the battle as disrupted.
         */
     }
 }
+
+
+
+// JOIN MATCH
 
 
 async function joinMatch() {
@@ -582,8 +1118,10 @@ async function joinMatch() {
                 data.message
             );
 
+
             window.location.href =
                 "menu.html";
+
 
             return;
         }
@@ -593,14 +1131,22 @@ async function joinMatch() {
             data.matchId;
 
 
-        battleMessage.textContent =
+        if (
             data.status ===
             "waiting"
-                ? "Waiting for another player..."
-                : "Opponent found!";
+        ) {
+
+            battleMessage.textContent =
+                "Waiting for another player...";
+
+        } else {
+
+            battleMessage.textContent =
+                "Opponent found!";
+        }
 
 
-        pollMatch();
+        await pollMatch();
 
 
     } catch (error) {
@@ -609,10 +1155,105 @@ async function joinMatch() {
             "Unable to connect to PvP matchmaking."
         );
 
+
         window.location.href =
             "menu.html";
     }
 }
+
+
+
+// SUBMIT ACTION
+
+
+async function submitAction(action) {
+
+    if (
+        !matchId ||
+        matchFinished
+    ) {
+
+        return;
+    }
+
+
+    try {
+
+        disableAllActions(
+            true
+        );
+
+
+        const response =
+            await fetch(
+                "/api/pvp/action/" +
+                matchId,
+                {
+
+                    method:
+                        "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify(
+                            action
+                        )
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(
+                data.message
+            );
+
+
+            await pollMatch();
+
+
+            return;
+        }
+
+
+        if (
+            action.type ===
+                "switch" &&
+            latestMatch?.player
+                ?.needsSwitch
+        ) {
+
+            battleMessage.textContent =
+                "Replacement selected.";
+
+        } else {
+
+            battleMessage.textContent =
+                "Action selected. Waiting for opponent...";
+        }
+
+
+        await pollMatch();
+
+
+    } catch (error) {
+
+        battleMessage.textContent =
+            "Connection problem. Your action may not have been submitted.";
+    }
+}
+
+
+
+// MOVE BUTTONS
 
 
 moveButtons.forEach(
@@ -620,89 +1261,122 @@ moveButtons.forEach(
 
         button.addEventListener(
             "click",
-            async () => {
+            () => {
 
-                if (
-                    !matchId ||
-                    matchFinished
-                ) {
-                    return;
-                }
+                submitAction({
 
+                    type:
+                        "move",
 
-                disableMoves(
-                    true
-                );
-
-
-                const moveIndex =
-                    Number(
-                        button.dataset
-                            .pvpMove
-                    );
-
-
-                try {
-
-                    const response =
-                        await fetch(
-                            "/api/pvp/action/" +
-                            matchId,
-                            {
-
-                                method:
-                                    "POST",
-
-                                headers: {
-                                    "Content-Type":
-                                        "application/json"
-                                },
-
-                                body:
-                                    JSON.stringify({
-                                        moveIndex:
-                                            moveIndex
-                                    })
-                            }
-                        );
-
-
-                    const data =
-                        await response.json();
-
-
-                    if (!response.ok) {
-
-                        alert(
-                            data.message
-                        );
-
-                        disableMoves(
-                            false
-                        );
-
-                        return;
-                    }
-
-
-                    battleMessage.textContent =
-                        "Move selected. Waiting for opponent...";
-
-
-                } catch (error) {
-
-                    battleMessage.textContent =
-                        "Connection problem. Move may not have been submitted.";
-                }
+                    moveIndex:
+                        Number(
+                            button.dataset
+                                .pvpMove
+                        )
+                });
             }
         );
     }
 );
 
 
+
+// SWITCH
+
+
+function submitSwitch(teamIndex) {
+
+    submitAction({
+
+        type:
+            "switch",
+
+        teamIndex:
+            teamIndex
+    });
+}
+
+
+
+// POTION
+
+
+potionButton.addEventListener(
+    "click",
+    () => {
+
+        if (
+            !latestMatch?.player
+        ) {
+
+            return;
+        }
+
+
+        const monster =
+            getActiveMonster(
+                latestMatch.player
+            );
+
+
+        if (!monster) {
+            return;
+        }
+
+
+        if (
+            monster.hp >=
+            monster.maxHp
+        ) {
+
+            alert(
+                "Your monster already has full HP."
+            );
+
+            return;
+        }
+
+
+        submitAction({
+
+            type:
+                "item",
+
+            item:
+                "potion"
+        });
+    }
+);
+
+
+
+// SPEED BOOST
+
+
+speedBoostButton.addEventListener(
+    "click",
+    () => {
+
+        submitAction({
+
+            type:
+                "item",
+
+            item:
+                "speedBoost"
+        });
+    }
+);
+
+
+
+// FORFEIT
+
+
 async function forfeitMatch() {
 
     if (!matchId) {
+
         return true;
     }
 
@@ -751,7 +1425,7 @@ document
 
             const confirmed =
                 confirm(
-                    "Forfeit this PvP battle?"
+                    "Forfeit this PvP battle? This counts as a loss."
                 );
 
 
@@ -778,6 +1452,10 @@ document
                 "menu.html";
         }
     );
+
+
+
+// MAIN MENU
 
 
 document
@@ -811,7 +1489,7 @@ document
                 if (!success) {
 
                     alert(
-                        "Your forfeit could not be saved. You will remain in the battle."
+                        "The battle result could not be saved. You will remain in the battle."
                     );
 
                     return;
@@ -823,6 +1501,10 @@ document
                 "menu.html";
         }
     );
+
+
+
+// LOGOUT
 
 
 document
@@ -856,7 +1538,7 @@ document
                 if (!success) {
 
                     alert(
-                        "Your battle result could not be saved. Logout cancelled."
+                        "The battle result could not be saved. Logout cancelled."
                     );
 
                     return;
@@ -898,6 +1580,10 @@ document
             }
         }
     );
+
+
+
+// START PVP
 
 
 joinMatch();
