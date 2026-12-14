@@ -1,176 +1,261 @@
 <!DOCTYPE html>
+
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Elemental Arena Battle</title>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-    <link rel="stylesheet" href="style.css">
+    <title>
+        Elemental Arena Battle
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
 </head>
+
 
 <body>
 
-    <header class="top-bar">
 
-        <button
-            id="menuButton"
-            class="small-button"
-        >
-            Main Menu
-        </button>
+<header class="top-bar">
 
-        <button
-            id="logoutButton"
-            class="small-button danger-button"
-        >
-            Logout
-        </button>
-
-    </header>
+    <button
+        id="menuButton"
+        class="small-button"
+    >
+        Main Menu
+    </button>
 
 
-    <main class="battle-page">
+    <button
+        id="logoutButton"
+        class="small-button danger-button"
+    >
+        Logout
+    </button>
 
-        <h1 id="battleTitle">
-            Computer Battle
-        </h1>
+</header>
 
 
-        <div class="battle-arena">
+<main class="battle-page">
 
 
-            <!-- ENEMY -->
+    <h1>
+        Computer Battle
+    </h1>
 
-            <section class="fighter enemy-side">
 
-                <h2 id="enemyName">
-                    Enemy
-                </h2>
+    <!-- TEAM STATUS -->
 
-                <p id="enemyType">
-                    Type
-                </p>
+    <div class="team-status-area">
 
-                <div class="hp-container">
+        <div>
 
-                    <div
-                        id="enemyHpBar"
-                        class="hp-fill"
-                    ></div>
+            <h3>Your Team</h3>
 
-                </div>
+            <div
+                id="playerTeamDisplay"
+                class="team-display"
+            ></div>
 
-                <p id="enemyHpText">
-                    100 / 100 HP
-                </p>
+        </div>
+
+
+        <div>
+
+            <h3>Computer Team</h3>
+
+            <div
+                id="enemyTeamDisplay"
+                class="team-display"
+            ></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- MAIN ARENA -->
+
+    <div class="battle-arena">
+
+
+        <!-- COMPUTER -->
+
+        <section class="fighter">
+
+            <h2 id="enemyName">
+                Enemy
+            </h2>
+
+            <p id="enemyType">
+                Type
+            </p>
+
+
+            <div class="hp-container">
 
                 <div
-                    id="enemyCreature"
-                    class="creature-display enemy-creature"
-                >
-                    ❓
-                </div>
+                    id="enemyHpBar"
+                    class="hp-fill"
+                ></div>
 
-            </section>
+            </div>
 
 
-            <!-- PLAYER -->
-
-            <section class="fighter player-side">
-
-                <h2 id="playerName">
-                    Player
-                </h2>
-
-                <p id="playerType">
-                    Type
-                </p>
-
-                <div class="hp-container">
-
-                    <div
-                        id="playerHpBar"
-                        class="hp-fill"
-                    ></div>
-
-                </div>
-
-                <p id="playerHpText">
-                    100 / 100 HP
-                </p>
-
-                <div
-                    id="playerCreature"
-                    class="creature-display player-creature"
-                >
-                    ❓
-                </div>
-
-            </section>
-
-        </div>
+            <p id="enemyHpText">
+                100 / 100 HP
+            </p>
 
 
-        <div
-            id="battleMessage"
-            class="battle-message"
-        >
-            Choose a move.
-        </div>
-
-
-        <div
-            id="moveButtons"
-            class="move-grid"
-        >
-
-            <button data-move="0">
-                Move 1
-            </button>
-
-            <button data-move="1">
-                Move 2
-            </button>
-
-            <button data-move="2">
-                Move 3
-            </button>
-
-            <button data-move="3">
-                Move 4
-            </button>
-
-        </div>
-
-
-        <div class="battle-tools">
-
-            <button id="potionButton">
-                🧪 Potion
-            </button>
-
-            <button id="speedBoostButton">
-                ⚡ Speed Boost
-            </button>
-
-            <button
-                id="forfeitButton"
-                class="danger-button"
+            <div
+                id="enemyCreature"
+                class="creature-display enemy-creature"
             >
-                Forfeit
-            </button>
+                ❓
+            </div>
 
-        </div>
-
-
-        <p id="inventoryText"></p>
-
-    </main>
+        </section>
 
 
-    <script src="battle.js"></script>
+        <!-- PLAYER -->
+
+        <section class="fighter">
+
+            <h2 id="playerName">
+                Player
+            </h2>
+
+            <p id="playerType">
+                Type
+            </p>
+
+
+            <div class="hp-container">
+
+                <div
+                    id="playerHpBar"
+                    class="hp-fill"
+                ></div>
+
+            </div>
+
+
+            <p id="playerHpText">
+                100 / 100 HP
+            </p>
+
+
+            <div
+                id="playerCreature"
+                class="creature-display player-creature"
+            >
+                ❓
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- MESSAGE -->
+
+    <div
+        id="battleMessage"
+        class="battle-message"
+    >
+        Choose a move.
+    </div>
+
+
+    <!-- MOVES -->
+
+    <h2>
+        Moves
+    </h2>
+
+
+    <div
+        id="moveButtons"
+        class="move-grid"
+    >
+
+        <button data-move="0">
+            Move 1
+        </button>
+
+        <button data-move="1">
+            Move 2
+        </button>
+
+        <button data-move="2">
+            Move 3
+        </button>
+
+        <button data-move="3">
+            Move 4
+        </button>
+
+    </div>
+
+
+    <!-- SWITCHING -->
+
+    <h2>
+        Switch Monster
+    </h2>
+
+
+    <div
+        id="switchButtons"
+        class="switch-grid"
+    ></div>
+
+
+    <!-- ITEMS -->
+
+    <h2>
+        Battle Items
+    </h2>
+
+
+    <div class="battle-tools">
+
+        <button id="potionButton">
+            🧪 Potion
+        </button>
+
+        <button id="speedBoostButton">
+            ⚡ Speed Boost
+        </button>
+
+        <button
+            id="forfeitButton"
+            class="danger-button"
+        >
+            Forfeit
+        </button>
+
+    </div>
+
+
+    <p id="inventoryText"></p>
+
+
+</main>
+
+
+<script src="battle.js"></script>
+
 
 </body>
 
