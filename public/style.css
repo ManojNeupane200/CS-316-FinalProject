@@ -350,3 +350,287 @@ h2 {
             1fr;
     }
 }
+
+.battle-page {
+    width: 1000px;
+    max-width: 95%;
+    margin: 35px auto;
+    text-align: center;
+}
+
+.battle-arena {
+    display: grid;
+    grid-template-columns:
+        repeat(2, 1fr);
+
+    gap: 35px;
+
+    padding: 35px;
+
+    background:
+        linear-gradient(
+            180deg,
+            #1e3a8a,
+            #0f766e
+        );
+
+    border:
+        3px solid #94a3b8;
+
+    border-radius: 20px;
+}
+
+.fighter {
+    padding: 20px;
+
+    background-color:
+        rgba(15, 23, 42, 0.8);
+
+    border-radius: 15px;
+}
+
+.creature-display {
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    height: 180px;
+
+    font-size: 110px;
+
+    user-select: none;
+}
+
+.hp-container {
+    width: 100%;
+    height: 25px;
+
+    overflow: hidden;
+
+    background-color: #450a0a;
+
+    border:
+        2px solid #e2e8f0;
+
+    border-radius: 12px;
+}
+
+.hp-fill {
+    width: 100%;
+    height: 100%;
+
+    background:
+        linear-gradient(
+            90deg,
+            #22c55e,
+            #84cc16
+        );
+
+    transition:
+        width 0.8s ease;
+}
+
+.battle-message {
+    min-height: 65px;
+
+    margin: 25px 0;
+
+    padding: 18px;
+
+    background-color:
+        rgba(15, 23, 42, 0.9);
+
+    border:
+        2px solid #6366f1;
+
+    border-radius: 12px;
+
+    font-weight: bold;
+}
+
+.move-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, 1fr);
+
+    gap: 15px;
+}
+
+.battle-tools {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 15px;
+}
+
+button:disabled {
+    cursor: not-allowed;
+
+    opacity: 0.45;
+}
+
+
+/* ANIMATION 1:
+   attacking creature moves */
+
+@keyframes attackMove {
+
+    0% {
+        transform:
+            translateX(0)
+            scale(1);
+    }
+
+    50% {
+        transform:
+            translateX(70px)
+            scale(1.08);
+    }
+
+    100% {
+        transform:
+            translateX(0)
+            scale(1);
+    }
+}
+
+.enemy-creature.attack-animation {
+
+    animation:
+        enemyAttackMove
+        0.5s ease;
+}
+
+.player-creature.attack-animation {
+
+    animation:
+        attackMove
+        0.5s ease;
+}
+
+
+@keyframes enemyAttackMove {
+
+    0% {
+        transform:
+            translateX(0)
+            scale(1);
+    }
+
+    50% {
+        transform:
+            translateX(-70px)
+            scale(1.08);
+    }
+
+    100% {
+        transform:
+            translateX(0)
+            scale(1);
+    }
+}
+
+
+/* ANIMATION 2:
+   creature shakes after damage */
+
+@keyframes damageShake {
+
+    0% {
+        transform:
+            translateX(0);
+    }
+
+    25% {
+        transform:
+            translateX(-15px);
+    }
+
+    50% {
+        transform:
+            translateX(15px);
+    }
+
+    75% {
+        transform:
+            translateX(-10px);
+    }
+
+    100% {
+        transform:
+            translateX(0);
+    }
+}
+
+.damage-animation {
+
+    animation:
+        damageShake
+        0.4s ease;
+
+}
+
+
+/* ANIMATION 3:
+   fainted creature disappears */
+
+@keyframes faintCreature {
+
+    from {
+        opacity: 1;
+
+        transform:
+            translateY(0)
+            scale(1);
+    }
+
+    to {
+        opacity: 0;
+
+        transform:
+            translateY(130px)
+            scale(0.4);
+    }
+}
+
+.faint-animation {
+
+    animation:
+        faintCreature
+        1s ease forwards;
+}
+
+
+/* Purchased dark theme */
+
+.dark-theme {
+
+    background:
+        linear-gradient(
+            135deg,
+            #020617,
+            #111827,
+            #18181b
+        );
+}
+
+
+@media (
+    max-width: 700px
+) {
+
+    .battle-arena {
+        grid-template-columns:
+            1fr;
+    }
+
+    .move-grid,
+    .battle-tools {
+        grid-template-columns:
+            1fr;
+    }
+}
