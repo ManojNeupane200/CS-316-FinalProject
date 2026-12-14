@@ -1,49 +1,148 @@
 <!DOCTYPE html>
+
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventory</title>
-    <link rel="stylesheet" href="style.css">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Elemental Arena - Inventory
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
 </head>
+
 
 <body>
 
-    <header class="top-bar">
-        <button id="menuButton" class="small-button">
-            Main Menu
-        </button>
 
-        <button id="logoutButton" class="small-button danger-button">
-            Logout
-        </button>
-    </header>
+<header class="top-bar">
 
-    <main class="page-card wide-card">
+    <button
+        id="menuButton"
+        class="small-button"
+    >
+        Main Menu
+    </button>
 
-        <h1>Inventory</h1>
 
-        <h2>Creatures</h2>
-        <div id="creatureList"></div>
+    <button
+        id="logoutButton"
+        class="small-button danger-button"
+    >
+        Logout
+    </button>
 
-        <h2>Items</h2>
+</header>
+
+
+<main class="page-card wide-card">
+
+
+    <h1>
+        Inventory
+    </h1>
+
+
+    <!-- BATTLE TEAM -->
+
+    <h2>
+        Battle Team
+    </h2>
+
+
+    <p>
+        Choose up to 3 monsters.
+        Your starter must always stay on your team.
+    </p>
+
+
+    <div
+        id="teamSelection"
+        class="team-selection"
+    ></div>
+
+
+    <button id="saveTeamButton">
+        Save Battle Team
+    </button>
+
+
+    <p
+        id="teamMessage"
+        class="inventory-message"
+    ></p>
+
+
+    <!-- OWNED CREATURES -->
+
+    <h2>
+        Owned Monsters
+    </h2>
+
+
+    <div id="creatureList">
+    </div>
+
+
+    <!-- ITEMS -->
+
+    <h2>
+        Battle Items
+    </h2>
+
+
+    <div class="details-list">
+
         <p>
-            Potions:
-            <span id="potionCount"></span>
+            🧪 Potions:
+            <strong id="potionCount">
+                0
+            </strong>
         </p>
 
+
         <p>
-            Speed Boosts:
-            <span id="speedBoostCount"></span>
+            ⚡ Speed Boosts:
+            <strong id="speedBoostCount">
+                0
+            </strong>
         </p>
 
-        <h2>Themes</h2>
-        <div id="themeList"></div>
+    </div>
 
-    </main>
 
-    <script src="inventory.js"></script>
+    <!-- THEMES -->
+
+    <h2>
+        Themes
+    </h2>
+
+
+    <p>
+        Equip Default to turn off the Dark Theme.
+    </p>
+
+
+    <div id="themeList">
+    </div>
+
+
+</main>
+
+
+<script src="inventory.js"></script>
+
 
 </body>
 
