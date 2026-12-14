@@ -20,6 +20,10 @@ const publicFolder =
     path.join(__dirname, "public");
 
 
+
+// Middleware
+
+
 app.use(express.json());
 
 app.use(
@@ -27,7 +31,6 @@ app.use(
         extended: true
     })
 );
-
 
 app.use(
     session({
@@ -43,6 +46,8 @@ app.use(
 
 
 // Make sure storage exists
+
+
 if (!fs.existsSync(accountsFile)) {
 
     fs.writeFileSync(
@@ -51,14 +56,12 @@ if (!fs.existsSync(accountsFile)) {
     );
 }
 
-
 if (!fs.existsSync(accountDataFolder)) {
 
     fs.mkdirSync(
         accountDataFolder
     );
 }
-
 
 if (!fs.existsSync(pvpDataFolder)) {
 
@@ -70,6 +73,8 @@ if (!fs.existsSync(pvpDataFolder)) {
 
 
 // Helper functions
+
+
 function readAccounts() {
 
     try {
@@ -125,11 +130,9 @@ function getAccountData(accountId) {
     const account =
         getAccountById(accountId);
 
-
     if (!account) {
         return null;
     }
-
 
     const filePath =
         path.join(
@@ -137,18 +140,28 @@ function getAccountData(accountId) {
             account.accountFile
         );
 
-
     if (!fs.existsSync(filePath)) {
         return null;
     }
 
+    try {
 
-    return JSON.parse(
-        fs.readFileSync(
-            filePath,
-            "utf8"
-        )
-    );
+        return JSON.parse(
+            fs.readFileSync(
+                filePath,
+                "utf8"
+            )
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Unable to read account data:",
+            error
+        );
+
+        return null;
+    }
 }
 
 
@@ -160,11 +173,9 @@ function saveAccountData(
     const account =
         getAccountById(accountId);
 
-
     if (!account) {
         return false;
     }
-
 
     const filePath =
         path.join(
@@ -172,18 +183,28 @@ function saveAccountData(
             account.accountFile
         );
 
+    try {
 
-    fs.writeFileSync(
-        filePath,
-        JSON.stringify(
-            data,
-            null,
-            2
-        )
-    );
+        fs.writeFileSync(
+            filePath,
+            JSON.stringify(
+                data,
+                null,
+                2
+            )
+        );
 
+        return true;
 
-    return true;
+    } catch (error) {
+
+        console.error(
+            "Unable to save account data:",
+            error
+        );
+
+        return false;
+    }
 }
 
 
@@ -204,13 +225,14 @@ function requireLogin(
             });
     }
 
-
     next();
 }
 
 
 
 // CREATE ACCOUNT
+
+
 app.post(
     "/api/create-account",
     (req, res) => {
@@ -338,7 +360,6 @@ app.post(
             Aquafin: "Water",
 
             Mossling: "Grass"
-
         };
 
 
@@ -365,9 +386,7 @@ app.post(
             ],
 
             inventory: {
-
                 potion: 2,
-
                 speedBoost: 1
             },
 
@@ -420,6 +439,8 @@ app.post(
 
 
 // LOGIN
+
+
 app.post(
     "/api/login",
     (req, res) => {
@@ -477,6 +498,8 @@ app.post(
 
 
 // SESSION CHECK
+
+
 app.get(
     "/api/session",
     (req, res) => {
@@ -505,6 +528,8 @@ app.get(
 
 
 // CURRENT ACCOUNT DATA
+
+
 app.get(
     "/api/me",
     requireLogin,
@@ -535,6 +560,8 @@ app.get(
 
 
 // ACCOUNT DETAILS
+
+
 app.get(
     "/api/account-details",
     requireLogin,
@@ -544,6 +571,7 @@ app.get(
             getAccountData(
                 req.session.accountId
             );
+
 
         if (!data) {
 
@@ -624,6 +652,8 @@ app.get(
 
 
 // LEADERBOARD
+
+
 app.get(
     "/api/leaderboard",
     requireLogin,
@@ -668,6 +698,8 @@ app.get(
 
 
 // INVENTORY
+
+
 app.get(
     "/api/inventory",
     requireLogin,
@@ -711,6 +743,8 @@ app.get(
 
 
 // EQUIP THEME
+
+
 app.post(
     "/api/equip-theme",
     requireLogin,
@@ -758,10 +792,23 @@ app.post(
             theme;
 
 
-        saveAccountData(
-            req.session.accountId,
-            data
-        );
+        const saved =
+            saveAccountData(
+                req.session.accountId,
+                data
+            );
+
+
+        if (!saved) {
+
+            return res
+                .status(500)
+                .json({
+                    success: false,
+                    message:
+                        "Theme could not be saved."
+                });
+        }
 
 
         res.json({
@@ -777,6 +824,8 @@ app.post(
 
 
 // STORE DATA
+
+
 app.get(
     "/api/store",
     requireLogin,
@@ -820,6 +869,8 @@ app.get(
 
 
 // BUY ITEM
+
+
 app.post(
     "/api/buy",
     requireLogin,
@@ -988,10 +1039,23 @@ app.post(
             selectedItem.price;
 
 
-        saveAccountData(
-            req.session.accountId,
-            data
-        );
+        const saved =
+            saveAccountData(
+                req.session.accountId,
+                data
+            );
+
+
+        if (!saved) {
+
+            return res
+                .status(500)
+                .json({
+                    success: false,
+                    message:
+                        "Purchase could not be saved."
+                });
+        }
 
 
         res.json({
@@ -1006,7 +1070,248 @@ app.post(
 
 
 
+// BATTLE START DATA
+
+
+app.get(
+    "/api/battle/start",
+    requireLogin,
+    (req, res) => {
+
+        const data =
+            getAccountData(
+                req.session.accountId
+            );
+
+
+        if (!data) {
+
+            return res
+                .status(404)
+                .json({
+                    success: false,
+                    message:
+                        "Account data could not be loaded."
+                });
+        }
+
+
+        res.json({
+
+            starter:
+                data.starter,
+
+            inventory:
+                data.inventory,
+
+            equippedTheme:
+                data.equippedTheme
+        });
+    }
+);
+
+
+
+// RECORD BATTLE RESULT
+
+
+app.post(
+    "/api/battle/result",
+    requireLogin,
+    (req, res) => {
+
+        const result =
+            req.body.result;
+
+
+        if (
+            result !== "win" &&
+            result !== "loss"
+        ) {
+
+            return res
+                .status(400)
+                .json({
+                    success: false,
+                    message:
+                        "Invalid battle result."
+                });
+        }
+
+
+        const data =
+            getAccountData(
+                req.session.accountId
+            );
+
+
+        if (!data) {
+
+            return res
+                .status(404)
+                .json({
+                    success: false,
+                    message:
+                        "Account could not be loaded."
+                });
+        }
+
+
+        let reward = 0;
+
+
+        if (result === "win") {
+
+            data.wins += 1;
+
+            reward = 50;
+
+            data.currency +=
+                reward;
+
+        } else {
+
+            data.losses += 1;
+        }
+
+
+        const saved =
+            saveAccountData(
+                req.session.accountId,
+                data
+            );
+
+
+        if (!saved) {
+
+            return res
+                .status(500)
+                .json({
+                    success: false,
+                    message:
+                        "Battle result could not be saved."
+                });
+        }
+
+
+        res.json({
+
+            success: true,
+
+            wins:
+                data.wins,
+
+            losses:
+                data.losses,
+
+            currency:
+                data.currency,
+
+            reward:
+                reward
+        });
+    }
+);
+
+
+
+// USE BATTLE ITEM
+
+
+app.post(
+    "/api/battle/use-item",
+    requireLogin,
+    (req, res) => {
+
+        const item =
+            req.body.item;
+
+
+        if (
+            item !== "potion" &&
+            item !== "speedBoost"
+        ) {
+
+            return res
+                .status(400)
+                .json({
+                    success: false,
+                    message:
+                        "Invalid item."
+                });
+        }
+
+
+        const data =
+            getAccountData(
+                req.session.accountId
+            );
+
+
+        if (!data) {
+
+            return res
+                .status(404)
+                .json({
+                    success: false,
+                    message:
+                        "Account could not be loaded."
+                });
+        }
+
+
+        if (
+            !data.inventory[item] ||
+            data.inventory[item] <= 0
+        ) {
+
+            return res
+                .status(400)
+                .json({
+                    success: false,
+                    message:
+                        "You do not have any of that item."
+                });
+        }
+
+
+        data.inventory[item] -= 1;
+
+
+        const saved =
+            saveAccountData(
+                req.session.accountId,
+                data
+            );
+
+
+        if (!saved) {
+
+            return res
+                .status(500)
+                .json({
+                    success: false,
+                    message:
+                        "Item use could not be saved."
+                });
+        }
+
+
+        res.json({
+
+            success: true,
+
+            remaining:
+                data.inventory[item]
+        });
+    }
+);
+
+
+
 // LOGOUT
+
+
 app.post(
     "/api/logout",
     requireLogin,
@@ -1019,6 +1324,26 @@ app.post(
 
 
         if (!data) {
+
+            return res
+                .status(500)
+                .json({
+                    success: false,
+
+                    message:
+                        "Account data could not be saved. Logout cancelled."
+                });
+        }
+
+
+        const saved =
+            saveAccountData(
+                req.session.accountId,
+                data
+            );
+
+
+        if (!saved) {
 
             return res
                 .status(500)
@@ -1058,6 +1383,8 @@ app.post(
 
 
 // Public website
+
+
 app.use(
     express.static(
         publicFolder
@@ -1067,6 +1394,8 @@ app.use(
 
 
 // Start server
+
+
 app.listen(
     PORT,
     () => {
