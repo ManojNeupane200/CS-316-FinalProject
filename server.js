@@ -20,9 +20,9 @@ const publicFolder =
     path.join(__dirname, "public");
 
 
-==
+
 // MIDDLEWARE
-==
+
 
 app.use(express.json());
 
@@ -41,9 +41,9 @@ app.use(
 );
 
 
-==
+
 // CREATE STORAGE IF NEEDED
-==
+
 
 if (!fs.existsSync(accountsFile)) {
 
@@ -68,9 +68,9 @@ if (!fs.existsSync(pvpDataFolder)) {
 }
 
 
-==
+
 // ACCOUNT HELPERS
-==
+
 
 function readAccounts() {
 
@@ -226,9 +226,9 @@ function requireLogin(
 }
 
 
-==
+
 // CREATE ACCOUNT
-==
+
 
 app.post(
     "/api/create-account",
@@ -441,9 +441,9 @@ app.post(
 );
 
 
-==
+
 // LOGIN
-==
+
 
 app.post(
     "/api/login",
@@ -500,9 +500,9 @@ app.post(
 );
 
 
-==
+
 // SESSION
-==
+
 
 app.get(
     "/api/session",
@@ -530,9 +530,9 @@ app.get(
 );
 
 
-==
+
 // CURRENT ACCOUNT
-==
+
 
 app.get(
     "/api/me",
@@ -562,9 +562,9 @@ app.get(
 );
 
 
-==
+
 // ACCOUNT DETAILS
-==
+
 
 app.get(
     "/api/account-details",
@@ -650,9 +650,9 @@ app.get(
 );
 
 
-==
+
 // LEADERBOARD
-==
+
 
 app.get(
     "/api/leaderboard",
@@ -692,9 +692,9 @@ app.get(
 );
 
 
-==
+
 // INVENTORY
-==
+
 
 app.get(
     "/api/inventory",
@@ -745,9 +745,9 @@ app.get(
 );
 
 
-==
+
 // SAVE BATTLE TEAM
-==
+
 
 app.post(
     "/api/team",
@@ -903,9 +903,9 @@ app.post(
 );
 
 
-==
+
 // EQUIP THEME
-==
+
 
 app.post(
     "/api/equip-theme",
@@ -982,9 +982,9 @@ app.post(
 );
 
 
-==
+
 // STORE
-==
+
 
 app.get(
     "/api/store",
@@ -1027,9 +1027,9 @@ app.get(
 );
 
 
-==
+
 // BUY STORE ITEM
-==
+
 
 app.post(
     "/api/buy",
@@ -1227,9 +1227,9 @@ app.post(
 );
 
 
-==
+
 // COMPUTER BATTLE START
-==
+
 
 app.get(
     "/api/battle/start",
@@ -1322,9 +1322,9 @@ app.get(
 );
 
 
-==
+
 // COMPUTER BATTLE RESULT
-==
+
 
 app.post(
     "/api/battle/result",
@@ -1425,9 +1425,9 @@ app.post(
 );
 
 
-==
+
 // COMPUTER BATTLE USE ITEM
-==
+
 
 app.post(
     "/api/battle/use-item",
@@ -1517,9 +1517,9 @@ app.post(
 );
 
 
-==
+
 // PVP CREATURE DATA
-==
+
 
 const pvpCreatureTemplates = {
 
@@ -1749,9 +1749,9 @@ const pvpCreatureTemplates = {
 };
 
 
-==
+
 // PVP HELPERS
-==
+
 
 function createPvpMonster(name) {
 
@@ -2940,9 +2940,9 @@ function resolvePvpTurn(match) {
 }
 
 
-==
+
 // PVP JOIN
-==
+
 
 app.post(
     "/api/pvp/join",
@@ -3155,9 +3155,9 @@ app.post(
 );
 
 
-==
+
 // PVP HEARTBEAT
-==
+
 
 app.post(
     "/api/pvp/heartbeat/:matchId",
@@ -3247,9 +3247,9 @@ app.post(
 );
 
 
-==
+
 // GET PVP MATCH
-==
+
 
 app.get(
     "/api/pvp/match/:matchId",
@@ -3360,9 +3360,9 @@ app.get(
 );
 
 
-==
+
 // SUBMIT PVP ACTION
-==
+
 
 app.post(
     "/api/pvp/action/:matchId",
@@ -3785,9 +3785,9 @@ app.post(
 );
 
 
-==
+
 // PVP FORFEIT
-==
+
 
 app.post(
     "/api/pvp/forfeit/:matchId",
@@ -3927,9 +3927,9 @@ app.post(
 );
 
 
-==
+
 // LOGOUT
-==
+
 
 app.post(
     "/api/logout",
@@ -3995,9 +3995,9 @@ app.post(
 );
 
 
-==
+
 // PUBLIC WEBSITE
-==
+
 
 app.use(
     express.static(
@@ -4006,9 +4006,9 @@ app.use(
 );
 
 
-==
+
 // START SERVER
-==
+
 
 app.listen(
     PORT,
