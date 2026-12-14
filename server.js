@@ -41,10 +41,8 @@ app.use(
 );
 
 
- 
-// Make sure storage exists
- 
 
+// Make sure storage exists
 if (!fs.existsSync(accountsFile)) {
 
     fs.writeFileSync(
@@ -70,10 +68,8 @@ if (!fs.existsSync(pvpDataFolder)) {
 }
 
 
- 
-// Helper functions
- 
 
+// Helper functions
 function readAccounts() {
 
     try {
@@ -213,10 +209,8 @@ function requireLogin(
 }
 
 
- 
-// CREATE ACCOUNT
- 
 
+// CREATE ACCOUNT
 app.post(
     "/api/create-account",
     (req, res) => {
@@ -403,9 +397,6 @@ app.post(
         );
 
 
-        // Automatically log in
-        // after account creation.
-
         req.session.accountId =
             newId;
 
@@ -427,10 +418,8 @@ app.post(
 );
 
 
- 
-// LOGIN
- 
 
+// LOGIN
 app.post(
     "/api/login",
     (req, res) => {
@@ -486,10 +475,8 @@ app.post(
 );
 
 
- 
-// SESSION CHECK
- 
 
+// SESSION CHECK
 app.get(
     "/api/session",
     (req, res) => {
@@ -516,10 +503,8 @@ app.get(
 );
 
 
- 
-// CURRENT ACCOUNT DATA
- 
 
+// CURRENT ACCOUNT DATA
 app.get(
     "/api/me",
     requireLogin,
@@ -548,18 +533,484 @@ app.get(
 );
 
 
-// LOGOUT
 
+// ACCOUNT DETAILS
+app.get(
+    "/api/account-details",
+    requireLogin,
+    (req, res) => {
+
+        const data =
+            getAccountData(
+                req.session.accountId
+            );
+
+        if (!data) {
+
+            return res
+                .status(404)
+                .json({
+                    success: false,
+                    message:
+                        "Account data could not be loaded."
+                });
+        }
+
+
+        const accounts =
+            readAccounts();
+
+
+        const ranking =
+            accounts
+                .map(account => {
+
+                    const accountData =
+                        getAccountData(
+                            account.accountId
+                        );
+
+                    return {
+
+                        accountId:
+                            account.accountId,
+
+                        username:
+                            account.username,
+
+                        wins:
+                            accountData
+                                ? accountData.wins
+                                : 0
+                    };
+                })
+                .sort(
+                    (a, b) =>
+                        b.wins - a.wins
+                );
+
+
+        const rankIndex =
+            ranking.findIndex(
+                account =>
+                    account.accountId ===
+                    req.session.accountId
+            );
+
+
+        res.json({
+
+            username:
+                data.username,
+
+            starter:
+                data.starter,
+
+            wins:
+                data.wins,
+
+            losses:
+                data.losses,
+
+            currency:
+                data.currency,
+
+            rank:
+                rankIndex + 1
+        });
+    }
+);
+
+
+
+// LEADERBOARD
+app.get(
+    "/api/leaderboard",
+    requireLogin,
+    (req, res) => {
+
+        const accounts =
+            readAccounts();
+
+
+        const leaderboard =
+            accounts
+                .map(account => {
+
+                    const data =
+                        getAccountData(
+                            account.accountId
+                        );
+
+                    return {
+
+                        username:
+                            account.username,
+
+                        wins:
+                            data
+                                ? data.wins
+                                : 0
+                    };
+                })
+                .sort(
+                    (a, b) =>
+                        b.wins - a.wins
+                );
+
+
+        res.json(
+            leaderboard
+        );
+    }
+);
+
+
+
+// INVENTORY
+app.get(
+    "/api/inventory",
+    requireLogin,
+    (req, res) => {
+
+        const data =
+            getAccountData(
+                req.session.accountId
+            );
+
+
+        if (!data) {
+
+            return res
+                .status(404)
+                .json({
+                    success: false,
+                    message:
+                        "Inventory could not be loaded."
+                });
+        }
+
+
+        res.json({
+
+            inventory:
+                data.inventory,
+
+            ownedCreatures:
+                data.ownedCreatures,
+
+            ownedThemes:
+                data.ownedThemes,
+
+            equippedTheme:
+                data.equippedTheme
+        });
+    }
+);
+
+
+
+// EQUIP THEME
+app.post(
+    "/api/equip-theme",
+    requireLogin,
+    (req, res) => {
+
+        const theme =
+            req.body.theme;
+
+
+        const data =
+            getAccountData(
+                req.session.accountId
+            );
+
+
+        if (!data) {
+
+            return res
+                .status(404)
+                .json({
+                    success: false,
+                    message:
+                        "Account data could not be loaded."
+                });
+        }
+
+
+        if (
+            !data.ownedThemes.includes(
+                theme
+            )
+        ) {
+
+            return res
+                .status(400)
+                .json({
+                    success: false,
+                    message:
+                        "You do not own that theme."
+                });
+        }
+
+
+        data.equippedTheme =
+            theme;
+
+
+        saveAccountData(
+            req.session.accountId,
+            data
+        );
+
+
+        res.json({
+
+            success: true,
+
+            equippedTheme:
+                theme
+        });
+    }
+);
+
+
+
+// STORE DATA
+app.get(
+    "/api/store",
+    requireLogin,
+    (req, res) => {
+
+        const data =
+            getAccountData(
+                req.session.accountId
+            );
+
+
+        if (!data) {
+
+            return res
+                .status(404)
+                .json({
+                    success: false,
+                    message:
+                        "Store data could not be loaded."
+                });
+        }
+
+
+        res.json({
+
+            currency:
+                data.currency,
+
+            ownedCreatures:
+                data.ownedCreatures,
+
+            ownedThemes:
+                data.ownedThemes,
+
+            inventory:
+                data.inventory
+        });
+    }
+);
+
+
+
+// BUY ITEM
+app.post(
+    "/api/buy",
+    requireLogin,
+    (req, res) => {
+
+        const item =
+            req.body.item;
+
+
+        const data =
+            getAccountData(
+                req.session.accountId
+            );
+
+
+        if (!data) {
+
+            return res
+                .status(404)
+                .json({
+                    success: false,
+                    message:
+                        "Account data could not be loaded."
+                });
+        }
+
+
+        const storeItems = {
+
+            potion: {
+                price: 50,
+                type: "consumable"
+            },
+
+            speedBoost: {
+                price: 75,
+                type: "consumable"
+            },
+
+            Aquafin: {
+                price: 150,
+                type: "creature"
+            },
+
+            Emberfox: {
+                price: 150,
+                type: "creature"
+            },
+
+            Mossling: {
+                price: 150,
+                type: "creature"
+            },
+
+            darkTheme: {
+                price: 100,
+                type: "theme"
+            }
+        };
+
+
+        const selectedItem =
+            storeItems[item];
+
+
+        if (!selectedItem) {
+
+            return res
+                .status(400)
+                .json({
+                    success: false,
+                    message:
+                        "Invalid store item."
+                });
+        }
+
+
+        if (
+            data.currency <
+            selectedItem.price
+        ) {
+
+            return res
+                .status(400)
+                .json({
+                    success: false,
+                    message:
+                        "Not enough currency."
+                });
+        }
+
+
+        if (
+            selectedItem.type ===
+            "creature"
+        ) {
+
+            if (
+                data.ownedCreatures.includes(
+                    item
+                )
+            ) {
+
+                return res
+                    .status(400)
+                    .json({
+                        success: false,
+                        message:
+                            "You already own this creature."
+                    });
+            }
+
+
+            data.ownedCreatures.push(
+                item
+            );
+        }
+
+
+        if (
+            selectedItem.type ===
+            "theme"
+        ) {
+
+            if (
+                data.ownedThemes.includes(
+                    item
+                )
+            ) {
+
+                return res
+                    .status(400)
+                    .json({
+                        success: false,
+                        message:
+                            "You already own this theme."
+                    });
+            }
+
+
+            data.ownedThemes.push(
+                item
+            );
+        }
+
+
+        if (
+            selectedItem.type ===
+            "consumable"
+        ) {
+
+            if (
+                data.inventory[item] ===
+                undefined
+            ) {
+
+                data.inventory[item] = 0;
+            }
+
+
+            data.inventory[item] += 1;
+        }
+
+
+        data.currency -=
+            selectedItem.price;
+
+
+        saveAccountData(
+            req.session.accountId,
+            data
+        );
+
+
+        res.json({
+
+            success: true,
+
+            currency:
+                data.currency
+        });
+    }
+);
+
+
+
+// LOGOUT
 app.post(
     "/api/logout",
     requireLogin,
     (req, res) => {
-
-        /*
-            Verify that account data can
-            still be read before destroying
-            the session.
-        */
 
         const data =
             getAccountData(
@@ -605,16 +1056,17 @@ app.post(
 );
 
 
-// Public website
 
+// Public website
 app.use(
     express.static(
         publicFolder
     )
 );
 
-// Start server
 
+
+// Start server
 app.listen(
     PORT,
     () => {
