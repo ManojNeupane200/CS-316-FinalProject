@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Elemental Arena - Login</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="page-card">
+
+        <h1>Elemental Arena</h1>
+
+        <p class="subtitle">
+            Login to enter the arena
+        </p>
+
+        <form id="loginForm">
+
+            <label for="username">
+                Username
+            </label>
+
+            <input
+                type="text"
+                id="username"
+            >
+
+            <label for="password">
+                Password
+            </label>
+
+            <input
+                type="password"
+                id="password"
+            >
+
+            <div class="remember-row">
+                <input
+                    type="checkbox"
+                    id="rememberUsername"
+                >
+
+                <label for="rememberUsername">
+                    Remember Username
+                </label>
+            </div>
+
+            <button type="submit">
+                Login
+            </button>
+
+        </form>
+
+        <button
+            id="createAccountButton"
+            class="secondary-button"
+        >
+            Create Account
+        </button>
+
+    </div>
+
+    <script src="login.js"></script>
+
+</body>
+
+</html>
