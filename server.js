@@ -20,9 +20,9 @@ const publicFolder =
     path.join(__dirname, "public");
 
 
-
+==
 // MIDDLEWARE
-
+==
 
 app.use(express.json());
 
@@ -41,9 +41,9 @@ app.use(
 );
 
 
-
+==
 // CREATE STORAGE IF NEEDED
-
+==
 
 if (!fs.existsSync(accountsFile)) {
 
@@ -53,14 +53,12 @@ if (!fs.existsSync(accountsFile)) {
     );
 }
 
-
 if (!fs.existsSync(accountDataFolder)) {
 
     fs.mkdirSync(
         accountDataFolder
     );
 }
-
 
 if (!fs.existsSync(pvpDataFolder)) {
 
@@ -70,9 +68,9 @@ if (!fs.existsSync(pvpDataFolder)) {
 }
 
 
-
+==
 // ACCOUNT HELPERS
-
+==
 
 function readAccounts() {
 
@@ -133,18 +131,15 @@ function getAccountData(accountId) {
         return null;
     }
 
-
     const filePath =
         path.join(
             __dirname,
             account.accountFile
         );
 
-
     if (!fs.existsSync(filePath)) {
         return null;
     }
-
 
     try {
 
@@ -179,13 +174,11 @@ function saveAccountData(
         return false;
     }
 
-
     const filePath =
         path.join(
             __dirname,
             account.accountFile
         );
-
 
     try {
 
@@ -224,7 +217,8 @@ function requireLogin(
             .status(401)
             .json({
                 success: false,
-                message: "You must log in first."
+                message:
+                    "You must log in first."
             });
     }
 
@@ -232,9 +226,9 @@ function requireLogin(
 }
 
 
-
+==
 // CREATE ACCOUNT
-
+==
 
 app.post(
     "/api/create-account",
@@ -335,13 +329,17 @@ app.post(
 
         accounts.push({
 
-            accountId: newId,
+            accountId:
+                newId,
 
-            username: username,
+            username:
+                username,
 
-            password: password,
+            password:
+                password,
 
-            accountFile: accountFile
+            accountFile:
+                accountFile
         });
 
 
@@ -352,25 +350,36 @@ app.post(
 
         const starterType = {
 
-            Emberfox: "Fire",
-            Aquafin: "Water",
-            Mossling: "Grass"
+            Emberfox:
+                "Fire",
+
+            Aquafin:
+                "Water",
+
+            Mossling:
+                "Grass"
         };
 
 
         const accountData = {
 
-            accountId: newId,
+            accountId:
+                newId,
 
-            username: username,
+            username:
+                username,
 
-            starter: starter,
+            starter:
+                starter,
 
-            wins: 0,
+            wins:
+                0,
 
-            losses: 0,
+            losses:
+                0,
 
-            currency: 0,
+            currency:
+                0,
 
             team: [
                 starter
@@ -432,9 +441,9 @@ app.post(
 );
 
 
-
+==
 // LOGIN
-
+==
 
 app.post(
     "/api/login",
@@ -491,9 +500,9 @@ app.post(
 );
 
 
-
+==
 // SESSION
-
+==
 
 app.get(
     "/api/session",
@@ -521,9 +530,9 @@ app.get(
 );
 
 
-
+==
 // CURRENT ACCOUNT
-
+==
 
 app.get(
     "/api/me",
@@ -553,9 +562,9 @@ app.get(
 );
 
 
-
+==
 // ACCOUNT DETAILS
-
+==
 
 app.get(
     "/api/account-details",
@@ -641,9 +650,9 @@ app.get(
 );
 
 
-
+==
 // LEADERBOARD
-
+==
 
 app.get(
     "/api/leaderboard",
@@ -683,9 +692,9 @@ app.get(
 );
 
 
-
+==
 // INVENTORY
-
+==
 
 app.get(
     "/api/inventory",
@@ -718,6 +727,14 @@ app.get(
             ownedCreatures:
                 data.ownedCreatures,
 
+            team:
+                data.team || [
+                    data.starter
+                ],
+
+            starter:
+                data.starter,
+
             ownedThemes:
                 data.ownedThemes,
 
@@ -728,9 +745,167 @@ app.get(
 );
 
 
+==
+// SAVE BATTLE TEAM
+==
 
+app.post(
+    "/api/team",
+    requireLogin,
+    (req, res) => {
+
+        const requestedTeam =
+            req.body.team;
+
+
+        const data =
+            getAccountData(
+                req.session.accountId
+            );
+
+
+        if (!data) {
+
+            return res
+                .status(404)
+                .json({
+                    success: false,
+                    message:
+                        "Account data could not be loaded."
+                });
+        }
+
+
+        if (
+            !Array.isArray(
+                requestedTeam
+            )
+        ) {
+
+            return res
+                .status(400)
+                .json({
+                    success: false,
+                    message:
+                        "Invalid team."
+                });
+        }
+
+
+        if (
+            requestedTeam.length < 1 ||
+            requestedTeam.length > 3
+        ) {
+
+            return res
+                .status(400)
+                .json({
+                    success: false,
+                    message:
+                        "Your team must contain 1 to 3 monsters."
+                });
+        }
+
+
+        const uniqueTeam =
+            [
+                ...new Set(
+                    requestedTeam
+                )
+            ];
+
+
+        if (
+            uniqueTeam.length !==
+            requestedTeam.length
+        ) {
+
+            return res
+                .status(400)
+                .json({
+                    success: false,
+                    message:
+                        "You cannot place the same monster on the team twice."
+                });
+        }
+
+
+        if (
+            !requestedTeam.includes(
+                data.starter
+            )
+        ) {
+
+            return res
+                .status(400)
+                .json({
+                    success: false,
+                    message:
+                        "Your starter must always be on your battle team."
+                });
+        }
+
+
+        for (
+            const creature of
+            requestedTeam
+        ) {
+
+            if (
+                !data.ownedCreatures.includes(
+                    creature
+                )
+            ) {
+
+                return res
+                    .status(400)
+                    .json({
+                        success: false,
+                        message:
+                            "You do not own one of the selected monsters."
+                    });
+            }
+        }
+
+
+        data.team =
+            requestedTeam;
+
+
+        if (
+            !saveAccountData(
+                req.session.accountId,
+                data
+            )
+        ) {
+
+            return res
+                .status(500)
+                .json({
+                    success: false,
+                    message:
+                        "Your team could not be saved."
+                });
+        }
+
+
+        res.json({
+
+            success: true,
+
+            team:
+                data.team,
+
+            message:
+                "Battle team saved."
+        });
+    }
+);
+
+
+==
 // EQUIP THEME
-
+==
 
 app.post(
     "/api/equip-theme",
@@ -807,9 +982,9 @@ app.post(
 );
 
 
-
+==
 // STORE
-
+==
 
 app.get(
     "/api/store",
@@ -852,9 +1027,9 @@ app.get(
 );
 
 
-
+==
 // BUY STORE ITEM
-
+==
 
 app.post(
     "/api/buy",
@@ -1052,9 +1227,9 @@ app.post(
 );
 
 
-
+==
 // COMPUTER BATTLE START
-
+==
 
 app.get(
     "/api/battle/start",
@@ -1091,6 +1266,9 @@ app.get(
                 ? data.team.filter(
                     creature =>
                         validCreatures.includes(
+                            creature
+                        ) &&
+                        data.ownedCreatures.includes(
                             creature
                         )
                 )
@@ -1144,9 +1322,9 @@ app.get(
 );
 
 
-
+==
 // COMPUTER BATTLE RESULT
-
+==
 
 app.post(
     "/api/battle/result",
@@ -1247,9 +1425,9 @@ app.post(
 );
 
 
-
+==
 // COMPUTER BATTLE USE ITEM
-
+==
 
 app.post(
     "/api/battle/use-item",
@@ -1339,50 +1517,82 @@ app.post(
 );
 
 
-
+==
 // PVP CREATURE DATA
-
+==
 
 const pvpCreatureTemplates = {
 
     Emberfox: {
 
-        type: "Fire",
+        type:
+            "Fire",
 
-        icon: "🔥",
+        icon:
+            "🔥",
 
-        maxHp: 100,
+        maxHp:
+            100,
 
-        speed: 80,
+        speed:
+            80,
 
         moves: [
 
             {
-                name: "Flame Burst",
-                type: "Fire",
-                power: 25,
-                maxPP: 5
+                name:
+                    "Flame Burst",
+
+                type:
+                    "Fire",
+
+                power:
+                    25,
+
+                maxPP:
+                    5
             },
 
             {
-                name: "Fire Claw",
-                type: "Fire",
-                power: 20,
-                maxPP: 8
+                name:
+                    "Fire Claw",
+
+                type:
+                    "Fire",
+
+                power:
+                    20,
+
+                maxPP:
+                    8
             },
 
             {
-                name: "Quick Strike",
-                type: "Normal",
-                power: 15,
-                maxPP: 10
+                name:
+                    "Quick Strike",
+
+                type:
+                    "Normal",
+
+                power:
+                    15,
+
+                maxPP:
+                    10
             },
 
             {
-                name: "Heat Wave",
-                type: "Fire",
-                power: 30,
-                maxPP: 4
+                name:
+                    "Heat Wave",
+
+                type:
+                    "Fire",
+
+                power:
+                    30,
+
+                maxPP:
+                    4
             }
         ]
     },
@@ -1390,42 +1600,74 @@ const pvpCreatureTemplates = {
 
     Aquafin: {
 
-        type: "Water",
+        type:
+            "Water",
 
-        icon: "💧",
+        icon:
+            "💧",
 
-        maxHp: 110,
+        maxHp:
+            110,
 
-        speed: 65,
+        speed:
+            65,
 
         moves: [
 
             {
-                name: "Water Blast",
-                type: "Water",
-                power: 25,
-                maxPP: 5
+                name:
+                    "Water Blast",
+
+                type:
+                    "Water",
+
+                power:
+                    25,
+
+                maxPP:
+                    5
             },
 
             {
-                name: "Aqua Tail",
-                type: "Water",
-                power: 20,
-                maxPP: 8
+                name:
+                    "Aqua Tail",
+
+                type:
+                    "Water",
+
+                power:
+                    20,
+
+                maxPP:
+                    8
             },
 
             {
-                name: "Quick Strike",
-                type: "Normal",
-                power: 15,
-                maxPP: 10
+                name:
+                    "Quick Strike",
+
+                type:
+                    "Normal",
+
+                power:
+                    15,
+
+                maxPP:
+                    10
             },
 
             {
-                name: "Tidal Wave",
-                type: "Water",
-                power: 30,
-                maxPP: 4
+                name:
+                    "Tidal Wave",
+
+                type:
+                    "Water",
+
+                power:
+                    30,
+
+                maxPP:
+                    4
             }
         ]
     },
@@ -1433,51 +1675,83 @@ const pvpCreatureTemplates = {
 
     Mossling: {
 
-        type: "Grass",
+        type:
+            "Grass",
 
-        icon: "🌿",
+        icon:
+            "🌿",
 
-        maxHp: 120,
+        maxHp:
+            120,
 
-        speed: 55,
+        speed:
+            55,
 
         moves: [
 
             {
-                name: "Leaf Slash",
-                type: "Grass",
-                power: 25,
-                maxPP: 5
+                name:
+                    "Leaf Slash",
+
+                type:
+                    "Grass",
+
+                power:
+                    25,
+
+                maxPP:
+                    5
             },
 
             {
-                name: "Vine Whip",
-                type: "Grass",
-                power: 20,
-                maxPP: 8
+                name:
+                    "Vine Whip",
+
+                type:
+                    "Grass",
+
+                power:
+                    20,
+
+                maxPP:
+                    8
             },
 
             {
-                name: "Quick Strike",
-                type: "Normal",
-                power: 15,
-                maxPP: 10
+                name:
+                    "Quick Strike",
+
+                type:
+                    "Normal",
+
+                power:
+                    15,
+
+                maxPP:
+                    10
             },
 
             {
-                name: "Nature Burst",
-                type: "Grass",
-                power: 30,
-                maxPP: 4
+                name:
+                    "Nature Burst",
+
+                type:
+                    "Grass",
+
+                power:
+                    30,
+
+                maxPP:
+                    4
             }
         ]
     }
 };
 
 
-
+==
 // PVP HELPERS
-
+==
 
 function createPvpMonster(name) {
 
@@ -1548,31 +1822,37 @@ function buildPvpTeam(data) {
     ];
 
 
-    const names = [
-        data.starter
-    ];
+    let names =
+        Array.isArray(data.team)
+            ? data.team.filter(
+                name =>
+                    validCreatures.includes(
+                        name
+                    ) &&
+                    data.ownedCreatures.includes(
+                        name
+                    )
+            )
+            : [];
 
 
     if (
-        Array.isArray(
-            data.ownedCreatures
+        !names.includes(
+            data.starter
         )
     ) {
 
-        data.ownedCreatures.forEach(
-            name => {
-
-                if (
-                    validCreatures.includes(name) &&
-                    !names.includes(name) &&
-                    names.length < 3
-                ) {
-
-                    names.push(name);
-                }
-            }
+        names.unshift(
+            data.starter
         );
     }
+
+
+    names =
+        names.slice(
+            0,
+            3
+        );
 
 
     while (
@@ -1585,12 +1865,12 @@ function buildPvpTeam(data) {
     }
 
 
-    return names
-        .slice(0, 3)
-        .map(
-            name =>
-                createPvpMonster(name)
-        );
+    return names.map(
+        name =>
+            createPvpMonster(
+                name
+            )
+    );
 }
 
 
@@ -1616,7 +1896,9 @@ function createPvpPlayer(accountId) {
             data.username,
 
         team:
-            buildPvpTeam(data),
+            buildPvpTeam(
+                data
+            ),
 
         activeIndex:
             0,
@@ -1633,10 +1915,12 @@ function createPvpPlayer(accountId) {
         inventory: {
 
             potion:
-                data.inventory?.potion || 0,
+                data.inventory?.potion ||
+                0,
 
             speedBoost:
-                data.inventory?.speedBoost || 0
+                data.inventory?.speedBoost ||
+                0
         },
 
         lastSeen:
@@ -2032,7 +2316,8 @@ function checkPvpFaint(
     }
 
 
-    monster.hp = 0;
+    monster.hp =
+        0;
 
     monster.fainted =
         true;
@@ -2307,9 +2592,7 @@ function performPvpItem(
 }
 
 
-function effectivePvpSpeed(
-    player
-) {
+function effectivePvpSpeed(player) {
 
     const monster =
         getPvpActiveMonster(
@@ -2358,10 +2641,11 @@ function resolvePvpTurn(match) {
         p2.action;
 
 
-    const events = [];
+    const events =
+        [];
 
 
-    // SWITCHES OCCUR FIRST
+    // SWITCHES
 
     if (
         action1.type ===
@@ -2405,7 +2689,7 @@ function resolvePvpTurn(match) {
     }
 
 
-    // ITEMS USE THE WHOLE TURN
+    // ITEMS
 
     if (
         action1.type ===
@@ -2475,8 +2759,11 @@ function resolvePvpTurn(match) {
             effectivePvpSpeed(p2)
         ) {
 
-            first = p1;
-            second = p2;
+            first =
+                p1;
+
+            second =
+                p2;
 
             firstAction =
                 action1;
@@ -2486,8 +2773,11 @@ function resolvePvpTurn(match) {
 
         } else {
 
-            first = p2;
-            second = p1;
+            first =
+                p2;
+
+            second =
+                p1;
 
             firstAction =
                 action2;
@@ -2522,8 +2812,9 @@ function resolvePvpTurn(match) {
             match.status ===
                 "active" &&
             !second.needsSwitch &&
-            getPvpActiveMonster(second)
-                .hp > 0
+            getPvpActiveMonster(
+                second
+            ).hp > 0
         ) {
 
             const secondEvent =
@@ -2649,9 +2940,9 @@ function resolvePvpTurn(match) {
 }
 
 
-
+==
 // PVP JOIN
-
+==
 
 app.post(
     "/api/pvp/join",
@@ -2744,7 +3035,6 @@ app.post(
 
             waitingMatch.message =
                 "Battle started! Choose your action.";
-
 
             waitingMatch.player1.lastSeen =
                 Date.now();
@@ -2865,9 +3155,9 @@ app.post(
 );
 
 
-
+==
 // PVP HEARTBEAT
-
+==
 
 app.post(
     "/api/pvp/heartbeat/:matchId",
@@ -2957,9 +3247,9 @@ app.post(
 );
 
 
-
+==
 // GET PVP MATCH
-
+==
 
 app.get(
     "/api/pvp/match/:matchId",
@@ -3070,9 +3360,9 @@ app.get(
 );
 
 
-
+==
 // SUBMIT PVP ACTION
-
+==
 
 app.post(
     "/api/pvp/action/:matchId",
@@ -3159,7 +3449,9 @@ app.post(
             req.body.type;
 
 
-        // FORCED REPLACEMENT
+        // --------------------------------
+        // FORCED SWITCH
+        // --------------------------------
 
         if (
             player.needsSwitch
@@ -3271,7 +3563,9 @@ app.post(
         }
 
 
+        // --------------------------------
         // MOVE
+        // --------------------------------
 
         if (
             type === "move"
@@ -3323,7 +3617,9 @@ app.post(
             };
 
 
+        // --------------------------------
         // SWITCH
+        // --------------------------------
 
         } else if (
             type === "switch"
@@ -3371,7 +3667,9 @@ app.post(
             };
 
 
+        // --------------------------------
         // ITEM
+        // --------------------------------
 
         } else if (
             type === "item"
@@ -3412,7 +3710,8 @@ app.post(
 
 
             if (
-                item === "potion"
+                item ===
+                "potion"
             ) {
 
                 const monster =
@@ -3486,9 +3785,9 @@ app.post(
 );
 
 
-
+==
 // PVP FORFEIT
-
+==
 
 app.post(
     "/api/pvp/forfeit/:matchId",
@@ -3516,8 +3815,6 @@ app.post(
         const accountId =
             req.session.accountId;
 
-
-        // CANCEL WAITING MATCH WITHOUT LOSS
 
         if (
             match.status ===
@@ -3630,9 +3927,9 @@ app.post(
 );
 
 
-
+==
 // LOGOUT
-
+==
 
 app.post(
     "/api/logout",
@@ -3698,9 +3995,9 @@ app.post(
 );
 
 
-
+==
 // PUBLIC WEBSITE
-
+==
 
 app.use(
     express.static(
@@ -3709,9 +4006,9 @@ app.use(
 );
 
 
-
+==
 // START SERVER
-
+==
 
 app.listen(
     PORT,
